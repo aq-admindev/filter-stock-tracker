@@ -1,0 +1,4 @@
+# Keep LF in the repo and working copy, matching what Apps Script stores.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

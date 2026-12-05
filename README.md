@@ -193,10 +193,17 @@ No credentials are in the code. Set these in **Project Settings → Script Prope
 | `TELEGRAM_REDEEM_FILE_CHAT_ID` | Where redeem Excel files go |
 | `TELEGRAM_PROVINCE_FILE_CHAT_ID` | Where province Excel files go |
 | `TELEGRAM_TOPIC_ID_<NAME>` | One per technician — 16 of them, listed in `config/Config.js` |
+| `ENV_NAME` | `DEV` or `PROD`. DEV menus show `[DEV]` |
+| `EXPECTED_SPREADSHEET_ID` | This environment's spreadsheet ID. Menus and the cycle refuse to touch any other sheet |
+| `MAINTENANCE_MODE` | `true` during a release: the cycle skips and menus refuse. Delete it or set `false` afterwards |
 
 **The script sets and maintains** (don't edit): `TELEGRAM_SENT_KEYS`,
 `TELEGRAM_REDEEM_FILE_SENT_DATES`, `TELEGRAM_PROVINCE_FILE_SENT_KEYS`, `REDEEM_ID_COUNTERS`, `REDEEM_REPLACED_IDS`,
 `SERVICE_SYNC_TARGET_SPREADSHEET_ID`, `RETURN_FORM_TRIGGER_VERSION`.
+
+The full list of names (never values) is in `environments/properties.schema.json`. Run
+`checkEnvironment()` from the Apps Script editor to see which are missing; it never prints values.
+Never copy the script-maintained properties between DEV and PROD.
 
 A missing topic id blocks the whole run with an error in the `Error` column rather than sending
 to the wrong place.
@@ -304,8 +311,19 @@ row number, so deleting a row shifts every row below it and breaks reconciliatio
 
 ## Deploying
 
+Code lives in `src/`; only that folder reaches Apps Script. There is deliberately no `.clasp.json`
+in the repo, so a bare `clasp push` fails. Use the guarded script instead:
+
 ```
-clasp push
+npm run validate                         # syntax, stray files, duplicate global names — no push
+npm run deploy:dev                       # working-tree src/ -> DEV
+npm run deploy:prod                      # clean main == origin/main -> PROD, type PROD to confirm
+npm run deploy:prod -- --ref <tag>       # roll PROD back to an earlier released commit
 ```
 
-Then reload the spreadsheet so `onOpen` rebuilds the menu.
+Every PROD deploy is tagged `prod-YYYYMMDD-HHMM` locally; push the tag to share it. Targets live in
+`environments/dev.clasp.json` and `environments/prod.clasp.json`.
+
+Branches: `main` = what runs in PROD, `develop` = integration and DEV, `feature/*` for work.
+
+After a deploy, reload the spreadsheet so `onOpen` rebuilds the menu.

@@ -2,6 +2,7 @@ function setupAutomaticSystem() {
   try {
     const spreadsheet = rememberActiveSpreadsheet_();
     if (!spreadsheet) throw new Error("Open the Tracker spreadsheet before running setup.");
+    assertEnvironment_(spreadsheet);
 
     removeAutomaticSystemTriggers_();
     runAutomaticSystemCycle_();
@@ -30,6 +31,11 @@ function runAutomaticSystemCycle() {
 }
 
 function runAutomaticSystemCycle_() {
+  if (isMaintenanceMode_()) {
+    Logger.log("Automatic system cycle skipped: maintenance mode is on.");
+    return { status: null, returnSyncSummary: "Skipped (maintenance mode is on)", skipped: true };
+  }
+  assertEnvironment_();
   const guard = LockService.getScriptLock();
   if (!guard.tryLock(1000)) {
     Logger.log("Automatic system cycle skipped: a previous cycle is still running.");

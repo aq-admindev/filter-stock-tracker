@@ -25,6 +25,8 @@ function disableAutomaticServiceStatusSync() {
 
 function runAutomaticServiceStatusSync() {
   try {
+    if (isMaintenanceMode_()) return;
+    assertEnvironment_();
     const result = syncServiceStatuses_(5000);
     Logger.log("Automatic service status sync: " + JSON.stringify(result));
   } catch (error) {

@@ -1,0 +1,191 @@
+{
+  "$comment": "Script Property NAMES used by the project. Never put values here. Set values in each Apps Script project: Project Settings -> Script Properties. Run checkEnvironment() to see what is missing.",
+  "kinds": {
+    "environment": "Set by you; differs per environment",
+    "secret": "Set by you; credential, never shared or copied",
+    "config": "Set by you; differs per environment",
+    "state": "Written by the script; per-environment business state. Never copy between DEV and PROD; include in PROD backups"
+  },
+  "properties": [
+    {
+      "name": "ENV_NAME",
+      "kind": "environment",
+      "required": true,
+      "description": "DEV or PROD"
+    },
+    {
+      "name": "EXPECTED_SPREADSHEET_ID",
+      "kind": "environment",
+      "required": true,
+      "description": "ID of this environment's spreadsheet; the guard refuses any other"
+    },
+    {
+      "name": "MAINTENANCE_MODE",
+      "kind": "environment",
+      "required": false,
+      "description": "\"true\" during a release: cycle skips, menus refuse"
+    },
+    {
+      "name": "TELEGRAM_BOT_TOKEN",
+      "kind": "secret",
+      "required": true,
+      "description": "Telegram bot token (separate bot for DEV)"
+    },
+    {
+      "name": "TELEGRAM_CHAT_ID",
+      "kind": "config",
+      "required": true,
+      "description": "Group carrying the technician topics"
+    },
+    {
+      "name": "TELEGRAM_REDEEM_FILE_CHAT_ID",
+      "kind": "config",
+      "required": true,
+      "description": "Where redeem Excel files go"
+    },
+    {
+      "name": "TELEGRAM_PROVINCE_FILE_CHAT_ID",
+      "kind": "config",
+      "required": false,
+      "description": "Province Excel files (province flow is disabled)"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_HONGLY",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician HONGLY"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_KHEMARA",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician KHEMARA"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_NARY",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician NARY"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_REACH",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician REACH"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_RADY",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician RADY"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SAMNANG",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SAMNANG"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SENGHOUR",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SENGHOUR"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SREY_POV",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SREY POV"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SREY",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SREY"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SREYMOM",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SREYMOM"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_THAVY",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician THAVY"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_VATHANA",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician VATHANA"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_YA",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician YA"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_MINI",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician MINI"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_KHAI",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician KHAI"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SEANG",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SEANG"
+    },
+    {
+      "name": "SERVICE_SYNC_TARGET_SPREADSHEET_ID",
+      "kind": "state",
+      "required": false,
+      "description": "Written on open/setup; used by time triggers"
+    },
+    {
+      "name": "TELEGRAM_SENT_KEYS",
+      "kind": "state",
+      "required": false,
+      "description": "Dedupe of sent technician messages"
+    },
+    {
+      "name": "TELEGRAM_REDEEM_FILE_SENT_DATES",
+      "kind": "state",
+      "required": false,
+      "description": "Dedupe of sent redeem Excel files"
+    },
+    {
+      "name": "TELEGRAM_PROVINCE_FILE_SENT_KEYS",
+      "kind": "state",
+      "required": false,
+      "description": "Dedupe of sent province files"
+    },
+    {
+      "name": "REDEEM_ID_COUNTERS",
+      "kind": "state",
+      "required": false,
+      "description": "Per-date Redeem ID counters"
+    },
+    {
+      "name": "REDEEM_REPLACED_IDS",
+      "kind": "state",
+      "required": false,
+      "description": "Redeem ID replacement links"
+    },
+    {
+      "name": "RETURN_FORM_TRIGGER_VERSION",
+      "kind": "state",
+      "required": false,
+      "description": "Legacy trigger version marker"
+    }
+  ]
+}
