@@ -1,0 +1,214 @@
+const REDEEM_CONFIG = Object.freeze({
+  SERVICE_SHEET: "Service Schedule",
+  SERVICE_HEADER_ROW: 7,
+  SERVICE_DATA_START_ROW: 9,
+  SHEET_NAME: "Redeem Filter List",
+  TIME_ZONE: "Asia/Phnom_Penh",
+  TELEGRAM_TOKEN_PROPERTY: "TELEGRAM_BOT_TOKEN",
+  TELEGRAM_CHAT_ID_PROPERTY: "TELEGRAM_CHAT_ID",
+  TELEGRAM_SENT_PROPERTY: "TELEGRAM_SENT_KEYS",
+  TELEGRAM_FILE_CHAT_ID_PROPERTY: "TELEGRAM_REDEEM_FILE_CHAT_ID",
+  TELEGRAM_FILE_SENT_PROPERTY: "TELEGRAM_REDEEM_FILE_SENT_DATES",
+  REDEEM_ID_COUNTER_PROPERTY: "REDEEM_ID_COUNTERS",
+  REDEEM_REPLACED_PROPERTY: "REDEEM_REPLACED_IDS",
+  TELEGRAM_MESSAGE_MAX_CHARS: 3800,
+  ID_COLOR_RESET: "#FF0000",
+  ID_COLOR_GENERATED: "#000000",
+  QR_COLUMN: 1,
+  TITLE_ROW_HEIGHT_PX: 34,
+  QR_MIN_SIZE_PX: 150,
+  QR_MAX_SIZE_PX: 360
+});
+
+const SERVICE_SYNC_CONFIG = Object.freeze({
+  SHEET_NAME: "Service Sync",
+  HEADER_ROW: 1,
+  DATA_START_ROW: 2,
+  HISTORY_SHEET_NAME: "Service Log",
+  HISTORY_HEADER_ROW: 1,
+  HISTORY_DATA_START_ROW: 2,
+  TARGET_SPREADSHEET_PROPERTY: "SERVICE_SYNC_TARGET_SPREADSHEET_ID",
+  AUTOMATIC_HANDLER: "runAutomaticServiceStatusSync"
+});
+
+const SERVICE_LOG_CANDIDATES_CONFIG = Object.freeze({
+  SHEET_NAME: "Service Log Candidates",
+  HEADER_ROW: 1,
+  DATA_START_ROW: 2,
+  REQUIRED_HEADERS: [
+    "Service By", "Client Name", "Times of SV", "Area", "Model", "Model Qty",
+    "Filter 1", "Filter 2", "Filter 3", "Filter 4", "Filter 5",
+    "Warehouse Filters", "Filter Codes",
+    "Service Date", "Schedule ID", "Tracking Result", "Last Updated"
+  ]
+});
+
+const RETURN_CANDIDATES_CONFIG = Object.freeze({
+  SHEET_NAME: "Return Candidates",
+  HEADER_ROW: 1,
+  DATA_START_ROW: 2,
+  REQUIRED_HEADERS: [
+    "Return From", "Client Name", "Service By", "Schedule ID",
+    "Filter 1", "Filter 2", "Filter 3", "Filter 4", "Filter 5",
+    "Held Filters", "Filter Codes",
+    "Service Date", "Last Updated"
+  ]
+});
+
+const LEGACY_TRIGGER_HANDLERS = Object.freeze([
+  "runAutomaticReturnSync",
+  "runRefreshReturnFormChoices",
+  "runProcessReturnFormSubmissions"
+]);
+
+const AUTOMATIC_SYSTEM_CONFIG = Object.freeze({
+  HANDLER: "runAutomaticSystemCycle",
+  LOCK_TIMEOUT_MS: 120000
+});
+
+const SERVICE_HISTORY_TECHNICIAN_MAP = Object.freeze({
+  "HONGLY": "HONGLY",
+  "KHAI": "KHAI",
+  "KHEMARA": "KHEMARA",
+  "MINI": "MINI",
+  "NARY": "NARY",
+  "RADY": "RADY",
+  "REACH": "REACH",
+  "SAMNANG": "SAMNANG",
+  "SEANG": "SEANG",
+  "SENGHOUR": "SENGHOUR",
+  "SREY": "SREY",
+  "SREY POV": "SREY POV",
+  "SREYMOM": "SREYMOM",
+  "THAVY": "THAVY",
+  "VATHANA": "VATHANA",
+  "YA": "YA"
+});
+
+const SERVICE_SYNC_RESULT = Object.freeze({
+  WAITING: "Waiting",
+  ACTION_REQUIRED: "Action Required",
+  USED: "Used",
+  REALLOCATED: "Reallocated",
+  RETURNED: "Returned"
+});
+
+const SERVICE_SYNC_RESULT_BY_STATUS = Object.freeze({
+  "delay": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
+  "delayed": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
+  "cancelled": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
+  "deliver invoice": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
+  "deliver gift": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
+  "service form": SERVICE_SYNC_RESULT.USED,
+  "service form + invoice": SERVICE_SYNC_RESULT.USED,
+  "done": SERVICE_SYNC_RESULT.USED,
+  "done + not pay": SERVICE_SYNC_RESULT.USED
+});
+
+const SERVICE_SYNC_FILTER_SLOTS = Object.freeze([
+  "Filter 1", "Filter 2", "Filter 3", "Filter 4", "Filter 5"
+]);
+
+const SERVICE_SYNC_AUTO_COLUMNS = Object.freeze([
+  "Warehouse Filters", "Generate Note", "Area", "Source Hash"
+]);
+
+const SERVICE_SYNC_LEGACY_MANUAL_COLUMNS = Object.freeze([
+  "Filter Resolution", "Reallocated To", "Reallocated Filters", "Returned Filter", "Returned Qty"
+]);
+
+const SERVICE_SYNC_REQUIRED_HEADERS = Object.freeze([
+  "Tracking ID", "Schedule ID", "Redeem ID", "List Type", "Generated At", "Service Date",
+  "Schedule Row", "Client Name", "Service By", "Times of SV", "Area", "Model", "Model Qty",
+  "Filter 1", "Filter 2", "Filter 3", "Filter 4", "Filter 5",
+  "Original Status", "Latest Status", "History Service ID", "History Timestamp",
+  "Tracking Result", "Sync Error", "Last Synced At",
+  "Resolved By", "Resolved At", "Return ID", "Warehouse Filters", "Source Hash"
+]);
+
+const MAIN_STOCK_CONFIG = Object.freeze({
+  RETURN_SHEET: "Return Form",
+  RETURN_HEADER_ROW: 1,
+  RETURN_DATA_START_ROW: 2
+});
+
+const REDEEM_REQUIRED_HEADERS = Object.freeze([
+  "Date", "Client Name", "Model", "Times of SV", "Filter", "Address",
+  "Location Pin", "Service By", "Status", "Error"
+]);
+
+const RETURN_REQUIRED_HEADERS = Object.freeze([
+  "ID", "Return Date", "Return From", "Client Name", "Return Category", "Stock Type", "Remark"
+]);
+
+const RETURN_CATEGORIES = Object.freeze([
+  "Service", "Renewal", "FCS", "Stock", "TCS", "Special Request"
+]);
+
+const TELEGRAM_TOPIC_PROPERTY_BY_TECHNICIAN = Object.freeze({
+  "HONGLY": "TELEGRAM_TOPIC_ID_HONGLY",
+  "KHEMARA": "TELEGRAM_TOPIC_ID_KHEMARA",
+  "NARY": "TELEGRAM_TOPIC_ID_NARY",
+  "REACH": "TELEGRAM_TOPIC_ID_REACH",
+  "RADY": "TELEGRAM_TOPIC_ID_RADY",
+  "SAMNANG": "TELEGRAM_TOPIC_ID_SAMNANG",
+  "SENGHOUR": "TELEGRAM_TOPIC_ID_SENGHOUR",
+  "SREY POV": "TELEGRAM_TOPIC_ID_SREY_POV",
+  "SREY": "TELEGRAM_TOPIC_ID_SREY",
+  "SREYMOM": "TELEGRAM_TOPIC_ID_SREYMOM",
+  "THAVY": "TELEGRAM_TOPIC_ID_THAVY",
+  "VATHANA": "TELEGRAM_TOPIC_ID_VATHANA",
+  "YA": "TELEGRAM_TOPIC_ID_YA",
+  "MINI": "TELEGRAM_TOPIC_ID_MINI",
+  "KHAI": "TELEGRAM_TOPIC_ID_KHAI",
+  "SEANG": "TELEGRAM_TOPIC_ID_SEANG"
+});
+
+const FILTER_NAME_BY_CODE = Object.freeze({
+  "C-CB": "Carbon Filter for CANNON", "EX-PP": "External Sediment filter",
+  "J-PC": "JIGSU pre-carbon", "J-PO": "JIGSU post-carbon",
+  "J-SD": "JIGSU sediment", "J-UF": "JIGSU UF membrane",
+  "JICO-PO": "JICO post-carbon", "JICO-PP": "JICO sediment",
+  "JICO-UF": "JICO UF membrane", "L-AC": "Lock-type activated carbon",
+  "L-C": "AURA C", "L-CTO": "TRICO CTO", "L-NO": "Lock-type aqua nano+",
+  "L-PAC": "AURA sediment", "L-PC": "Lock-type pre-carbon",
+  "L-PPC": "TRICO sediment", "L-RO": "AURA RO", "L-SD": "Lock-type sediment",
+  "L-UDF": "TRICO UF membrane", "L-UF+": "Lock-type UF membrane",
+  "MNL-PC": "Mineral365 pre-carbon", "MNL-PO": "Mineral365 post-carbon",
+  "MNL-UF": "Mineral365 UF membrane", "MNL-C": "MNL-C",
+  "MNL-NP": "MNL-NP", "MNL-U": "MNL-U",
+  "MNL-ANTIBACTERIA": "MNL-ANTIBACTERIA", "MS-CB": "Mini-S carbon block",
+  "MS-NO": "Mini-S nano+", "MS-SD": "Mini-S sediment",
+  "SC-NNC": "Super Cooling NNC", "SC-W": "Super Cooling W",
+  "U-AC": "U-type activated carbon", "U-NO": "U-type aqua nano+",
+  "U-PC": "U-type pre-carbon", "U-SD": "U-type sediment",
+  "U-UF+": "U-type UF membrane", "PVDF5000": "ROKKET 5000",
+  "PVDF8000": "ROKKET 8000", "PVDF10000": "ROKKET 10000",
+  "PVDF15000": "ROKKET 15000", "Ceramic Candle": "Ceramic Candle"
+});
+
+const REDEEM_EXCLUDED_STATUSES = Object.freeze([
+  "delay", "delayed", "cancelled", "deliver invoice", "deliver gift"
+]);
+
+// ===== PROVINCE DISABLED (temporarily) while reviewing Redeem Filter. =====
+// const SEND_TO_PROVINCE_CONFIG = Object.freeze({
+//   SHEET_NAME: "Send To Province",
+//   OUTPUT_SHEET_NAME: "Send To Province List",
+//   HEADER_ROW: 1,
+//   DATA_START_ROW: 2,
+//   TIME_ZONE: "Asia/Phnom_Penh",
+//   DEST_CHAT_PROPERTY: "TELEGRAM_PROVINCE_FILE_CHAT_ID",
+//   FILE_SENT_PROPERTY: "TELEGRAM_PROVINCE_FILE_SENT_KEYS"
+// });
+
+// const SEND_TO_PROVINCE_REQUIRED_HEADERS = Object.freeze([
+//   "RequestID",
+//   "Status",
+//   "StockReceived",
+//   "PackingStatus",
+//   "Redeemed",
+//   "Sent to Delivery yet?",
+//   "Problem",
+//   "LastUpdated"
+// ]);

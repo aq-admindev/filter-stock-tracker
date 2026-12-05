@@ -1,0 +1,9 @@
+# clasp: generated per environment by the deploy script; never commit credentials
+.clasp.json
+.clasprc.json
+# tooling
+node_modules/
+coverage/
+*.log
+.env
+.env.*
