@@ -309,21 +309,135 @@ row number, so deleting a row shifts every row below it and breaks reconciliatio
 
 ---
 
-## Deploying
+## Deploying (step-by-step guide)
 
-Code lives in `src/`; only that folder reaches Apps Script. There is deliberately no `.clasp.json`
-in the repo, so a bare `clasp push` fails. Use the guarded script instead:
+Code lives in `src/`. Only that folder reaches Apps Script. There is deliberately **no `.clasp.json`**
+in the repo, so typing `clasp push` by itself fails. **Always deploy with the `npm run` commands below.**
 
+| Branch | Meaning |
+|---|---|
+| `main` | Exactly what runs in **PROD** |
+| `develop` | What runs in **DEV** (tested, waiting for release) |
+| `feature/...` | Your work in progress |
+
+All commands are typed in **PowerShell** (or the VS Code terminal) inside the project folder:
+
+```powershell
+cd "C:\Users\USER\Desktop\Filter Packing list"
 ```
-npm run validate                         # syntax, stray files, duplicate global names — no push
-npm run deploy:dev                       # working-tree src/ -> DEV
-npm run deploy:prod                      # clean main == origin/main -> PROD, type PROD to confirm
-npm run deploy:prod -- --ref <tag>       # roll PROD back to an earlier released commit
+
+### 0. One-time setup (new computer only)
+
+```powershell
+npm install -g @google/clasp      # Apps Script command line tool
+clasp login                       # sign in with the Google account that owns the scripts
+git clone https://github.com/aq-admindev/filter-stock-tracker.git "Filter Packing list"
 ```
 
-Every PROD deploy is tagged `prod-YYYYMMDD-HHMM` locally; push the tag to share it. Targets live in
-`environments/dev.clasp.json` and `environments/prod.clasp.json`.
+### 1. Make a change and test it in DEV
 
-Branches: `main` = what runs in PROD, `develop` = integration and DEV, `feature/*` for work.
+```powershell
+git switch develop
+git pull                                   # get the latest code
+git switch -c feature/short-description    # e.g. feature/fix-return-sync
 
-After a deploy, reload the spreadsheet so `onOpen` rebuilds the menu.
+# ...edit files inside src\ ...
+
+npm run validate                           # checks the code, pushes nothing
+npm run deploy:dev                         # sends your code to DEV Apps Script
+```
+
+Then **reload the DEV spreadsheet** (menus show `[DEV]`) and test the change.
+Repeat *edit → `npm run deploy:dev` → test* as often as you like.
+
+When it works, save it in git and on GitHub:
+
+```powershell
+git add -A
+git commit -m "Short description of the change"
+git push -u origin feature/short-description
+```
+
+### 2. Move the tested change into `develop`
+
+```powershell
+git switch develop
+git pull
+git merge --no-ff feature/short-description
+git push
+npm run deploy:dev                         # DEV now runs exactly what is in develop
+```
+
+(Or open a Pull Request on GitHub from `feature/...` into `develop` and merge it there, then
+`git switch develop`, `git pull`, `npm run deploy:dev`.)
+
+### 3. Release to PROD
+
+**Before you start, check:**
+
+- [ ] The change was tested in DEV and works.
+- [ ] If the change needs a new or renamed **sheet / column** or an **AppSheet** change, do that in PROD
+      first. Never rename a sheet or column that AppSheet PROD uses without updating AppSheet at the same time.
+- [ ] Back up the PROD spreadsheet: **File → Make a copy** (name it `BACKUP yyyy-mm-dd`).
+- [ ] Pick a quiet time (no one generating lists; AppSheet users have synced).
+- [ ] Optional for bigger changes: in PROD Script Properties set `MAINTENANCE_MODE` = `true`
+      (the 1-minute cycle pauses, menus refuse to run).
+
+**Then:**
+
+```powershell
+git switch main
+git pull
+git merge --no-ff develop
+git push                                   # GitHub main = what you are about to release
+npm run deploy:prod                        # shows a summary, then asks you to type PROD
+```
+
+Type **`PROD`** and press Enter. Anything else cancels and nothing is pushed.
+The script tags the release (for example `prod-20261207-0316`). Share the tag on GitHub:
+
+```powershell
+git push origin --tags
+git switch develop                         # go back to develop for the next change
+```
+
+**After the release:**
+
+1. Reload the PROD spreadsheet. Menus should appear **without** `[DEV]`.
+2. Apps Script editor (PROD) → choose `checkEnvironment` → **Run** → check the log says `Environment: PROD`
+   and `Spreadsheet guard: OK`.
+3. If you turned on `MAINTENANCE_MODE`, delete it (or set `false`).
+4. Refresh → **Run System Cycle** once, then watch **Executions** in the Apps Script editor for errors
+   over the next hour.
+
+### 4. Something went wrong in PROD? Roll back
+
+```powershell
+git tag --list "prod-*"                                  # list earlier releases
+npm run deploy:prod -- --ref prod-20261205-1016          # put an earlier release back (type PROD)
+```
+
+Use `--ref baseline-prod-2026-12-05` to return to the code PROD had before this repo existed.
+Rolling back only changes the **code**. Sheet or AppSheet changes must be undone by hand
+(restore from your backup copy or with **File → Version history**; AppSheet: **Manage → Versions → Restore**).
+
+### 5. If the deploy script stops you
+
+| Message | What to do |
+|---|---|
+| `PROD deploys run from 'main'` | `git switch main` and try again |
+| `Working tree is not clean` | Commit (`git add -A`, `git commit -m ...`) or undo your unsaved edits first |
+| `Local main differs from origin/main` | `git pull` then `git push`, so GitHub and your PC match |
+| `Validation failed: syntax error` | Fix the file and line it names |
+| `'x' is declared in both A and B` | Two files define the same name. In Apps Script they would overwrite each other. Rename one |
+| `not an Apps Script file` | Only `.js` / `.html` / `appsscript.json` belong in `src/`. Move the file out |
+| `is not part of origin/main` | `--ref` can only roll back to code that was already released |
+| `clasp push failed` / login errors | Run `clasp login` again |
+| `Permission ... denied` on `git push` | Your GitHub account needs write access to the repo |
+
+### Golden rules
+
+- Never type `clasp push` directly. Always use `npm run deploy:dev` / `npm run deploy:prod`.
+- Never edit code in the Apps Script web editor. The next deploy overwrites it. Edit in `src/`.
+- Test everything in DEV first. PROD only ever receives `main`.
+- Never copy Script Properties from DEV to PROD (or the reverse). Each has its own bot, chats, and counters.

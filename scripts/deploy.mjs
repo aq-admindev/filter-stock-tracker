@@ -150,7 +150,9 @@ async function confirmProd(summary) {
 function push(target) {
   const config = Object.assign({}, target, { rootDir: ".deploy/src" });
   fs.writeFileSync(CLASP_FILE, JSON.stringify(config, null, 2) + "\n");
-  const result = spawnSync("clasp", ["push"], { stdio: "inherit", shell: process.platform === "win32" });
+  const result = process.platform === "win32"
+    ? spawnSync("clasp push", { stdio: "inherit", shell: true }) // clasp is a .cmd shim on Windows
+    : spawnSync("clasp", ["push"], { stdio: "inherit" });
   if (result.status !== 0) fail("clasp push failed (exit " + result.status + "). See the output above.");
 }
 
