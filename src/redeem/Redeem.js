@@ -1,13 +1,14 @@
 function onOpen() {
   rememberActiveSpreadsheet_();
   const ui = SpreadsheetApp.getUi();
-  ui.createMenu("Redeem Filter List")
+  const prefix = envMenuPrefix_();
+  ui.createMenu(prefix + "Redeem Filter List")
     .addItem("Generate Today's Redeem List", "sendTodaysStockRequests")
     .addItem("Generate Tomorrow's Redeem List", "sendTomorrowsStockRequests")
     .addSeparator()
     .addItem("Reset Changed Rows", "resetChangedRows")
     .addToUi();
-  ui.createMenu("Refresh")
+  ui.createMenu(prefix + "Refresh")
     .addItem("Run System Cycle", "runSystemCycleNow")
     .addItem("Refresh Service Log Candidates", "runServiceLogCandidatesNow")
     .addItem("Refresh Return Candidates", "runReturnCandidatesNow")

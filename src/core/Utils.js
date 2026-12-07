@@ -58,6 +58,8 @@ function requireSheet_(spreadsheet, name) {
 
 function runMenuAction_(title, action) {
   try {
+    assertNotInMaintenance_();
+    assertEnvironment_(SpreadsheetApp.getActiveSpreadsheet());
     showScrollableMessage_(title, action());
   } catch (error) {
     Logger.log(title + " error: " + error.stack);

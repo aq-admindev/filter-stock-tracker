@@ -151,7 +151,26 @@ One trigger, `runAutomaticSystemCycle`, every minute. Order matters:
 3. `syncReturnFormToServiceSync` — apply returns
 4. `refreshReturnCandidates_` — rebuild the pending-returns lookup tab
 
+5. `notifyNewReturnRows_` — send a Telegram message for each new Return Form row
+
 Step 2 must follow step 1, or the lookup tab still offers jobs that were just completed.
+
+**Return messages** (`sync/ReturnNotify.js`): every new row AppSheet adds to `Return Form` (IN or OUT)
+is posted to `TELEGRAM_RETURN_CHAT_ID`:
+
+```
+💧 Filter Report for Date: 07/12/2026
+Filter ID: FIL-20261207-0018
+~ Take From: KHEMARA
+~  Category: Service
+~  Stock Type: OUT
+~  Filters: [U-AC] 1, [U-NO] 1, [L-SD] 3
+```
+
+`Filter ID` is the row's `ID` column, `Take From` is `Return From`, and Filters lists every non-zero
+`Return Filters [CODE]` column. Each row is sent once (`RETURN_NOTIFY_LAST_ROW` remembers the last row
+sent). The first run starts from the current last row, so old rows are not sent. A failed send is
+retried next minute and never stops the cycle.
 
 Install it by running `setupAutomaticSystem` once from the editor. A ScriptLock makes a slow
 cycle skip rather than overlap the next one.
@@ -193,10 +212,19 @@ No credentials are in the code. Set these in **Project Settings → Script Prope
 | `TELEGRAM_REDEEM_FILE_CHAT_ID` | Where redeem Excel files go |
 | `TELEGRAM_PROVINCE_FILE_CHAT_ID` | Where province Excel files go |
 | `TELEGRAM_TOPIC_ID_<NAME>` | One per technician — 16 of them, listed in `config/Config.js` |
+| `TELEGRAM_RETURN_CHAT_ID` | Optional. Group that gets a message for every new Return Form row (off while unset) |
+| `TELEGRAM_RETURN_TOPIC_ID` | Optional. Topic inside that group |
+| `ENV_NAME` | `DEV` or `PROD`. DEV menus show `[DEV]` |
+| `EXPECTED_SPREADSHEET_ID` | This environment's spreadsheet ID. Menus and the cycle refuse to touch any other sheet |
+| `MAINTENANCE_MODE` | `true` during a release: the cycle skips and menus refuse. Delete it or set `false` afterwards |
 
 **The script sets and maintains** (don't edit): `TELEGRAM_SENT_KEYS`,
 `TELEGRAM_REDEEM_FILE_SENT_DATES`, `TELEGRAM_PROVINCE_FILE_SENT_KEYS`, `REDEEM_ID_COUNTERS`, `REDEEM_REPLACED_IDS`,
-`SERVICE_SYNC_TARGET_SPREADSHEET_ID`, `RETURN_FORM_TRIGGER_VERSION`.
+`SERVICE_SYNC_TARGET_SPREADSHEET_ID`, `RETURN_FORM_TRIGGER_VERSION`, `RETURN_NOTIFY_LAST_ROW`.
+
+The full list of names (never values) is in `environments/properties.schema.json`. Run
+`checkEnvironment()` from the Apps Script editor to see which are missing; it never prints values.
+Never copy the script-maintained properties between DEV and PROD.
 
 A missing topic id blocks the whole run with an error in the `Error` column rather than sending
 to the wrong place.
@@ -302,10 +330,135 @@ row number, so deleting a row shifts every row below it and breaks reconciliatio
 
 ---
 
-## Deploying
+## Deploying (step-by-step guide)
 
-```
-clasp push
+Code lives in `src/`. Only that folder reaches Apps Script. There is deliberately **no `.clasp.json`**
+in the repo, so typing `clasp push` by itself fails. **Always deploy with the `npm run` commands below.**
+
+| Branch | Meaning |
+|---|---|
+| `main` | Exactly what runs in **PROD** |
+| `develop` | What runs in **DEV** (tested, waiting for release) |
+| `feature/...` | Your work in progress |
+
+All commands are typed in **PowerShell** (or the VS Code terminal) inside the project folder:
+
+```powershell
+cd "C:\Users\USER\Desktop\Filter Packing list"
 ```
 
-Then reload the spreadsheet so `onOpen` rebuilds the menu.
+### 0. One-time setup (new computer only)
+
+```powershell
+npm install -g @google/clasp      # Apps Script command line tool
+clasp login                       # sign in with the Google account that owns the scripts
+git clone https://github.com/aq-admindev/filter-stock-tracker.git "Filter Packing list"
+```
+
+### 1. Make a change and test it in DEV
+
+```powershell
+git switch develop
+git pull                                   # get the latest code
+git switch -c feature/short-description    # e.g. feature/fix-return-sync
+
+# ...edit files inside src\ ...
+
+npm run validate                           # checks the code, pushes nothing
+npm run deploy:dev                         # sends your code to DEV Apps Script
+```
+
+Then **reload the DEV spreadsheet** (menus show `[DEV]`) and test the change.
+Repeat *edit → `npm run deploy:dev` → test* as often as you like.
+
+When it works, save it in git and on GitHub:
+
+```powershell
+git add -A
+git commit -m "Short description of the change"
+git push -u origin feature/short-description
+```
+
+### 2. Move the tested change into `develop`
+
+```powershell
+git switch develop
+git pull
+git merge --no-ff feature/short-description
+git push
+npm run deploy:dev                         # DEV now runs exactly what is in develop
+```
+
+(Or open a Pull Request on GitHub from `feature/...` into `develop` and merge it there, then
+`git switch develop`, `git pull`, `npm run deploy:dev`.)
+
+### 3. Release to PROD
+
+**Before you start, check:**
+
+- [ ] The change was tested in DEV and works.
+- [ ] If the change needs a new or renamed **sheet / column** or an **AppSheet** change, do that in PROD
+      first. Never rename a sheet or column that AppSheet PROD uses without updating AppSheet at the same time.
+- [ ] Back up the PROD spreadsheet: **File → Make a copy** (name it `BACKUP yyyy-mm-dd`).
+- [ ] Pick a quiet time (no one generating lists; AppSheet users have synced).
+- [ ] Optional for bigger changes: in PROD Script Properties set `MAINTENANCE_MODE` = `true`
+      (the 1-minute cycle pauses, menus refuse to run).
+
+**Then:**
+
+```powershell
+git switch main
+git pull
+git merge --no-ff develop
+git push                                   # GitHub main = what you are about to release
+npm run deploy:prod                        # shows a summary, then asks you to type PROD
+```
+
+Type **`PROD`** and press Enter. Anything else cancels and nothing is pushed.
+The script tags the release (for example `prod-20261207-0316`). Share the tag on GitHub:
+
+```powershell
+git push origin --tags
+git switch develop                         # go back to develop for the next change
+```
+
+**After the release:**
+
+1. Reload the PROD spreadsheet. Menus should appear **without** `[DEV]`.
+2. Apps Script editor (PROD) → choose `checkEnvironment` → **Run** → check the log says `Environment: PROD`
+   and `Spreadsheet guard: OK`.
+3. If you turned on `MAINTENANCE_MODE`, delete it (or set `false`).
+4. Refresh → **Run System Cycle** once, then watch **Executions** in the Apps Script editor for errors
+   over the next hour.
+
+### 4. Something went wrong in PROD? Roll back
+
+```powershell
+git tag --list "prod-*"                                  # list earlier releases
+npm run deploy:prod -- --ref prod-20261205-1016          # put an earlier release back (type PROD)
+```
+
+Use `--ref baseline-prod-2026-12-05` to return to the code PROD had before this repo existed.
+Rolling back only changes the **code**. Sheet or AppSheet changes must be undone by hand
+(restore from your backup copy or with **File → Version history**; AppSheet: **Manage → Versions → Restore**).
+
+### 5. If the deploy script stops you
+
+| Message | What to do |
+|---|---|
+| `PROD deploys run from 'main'` | `git switch main` and try again |
+| `Working tree is not clean` | Commit (`git add -A`, `git commit -m ...`) or undo your unsaved edits first |
+| `Local main differs from origin/main` | `git pull` then `git push`, so GitHub and your PC match |
+| `Validation failed: syntax error` | Fix the file and line it names |
+| `'x' is declared in both A and B` | Two files define the same name. In Apps Script they would overwrite each other. Rename one |
+| `not an Apps Script file` | Only `.js` / `.html` / `appsscript.json` belong in `src/`. Move the file out |
+| `is not part of origin/main` | `--ref` can only roll back to code that was already released |
+| `clasp push failed` / login errors | Run `clasp login` again |
+| `Permission ... denied` on `git push` | Your GitHub account needs write access to the repo |
+
+### Golden rules
+
+- Never type `clasp push` directly. Always use `npm run deploy:dev` / `npm run deploy:prod`.
+- Never edit code in the Apps Script web editor. The next deploy overwrites it. Edit in `src/`.
+- Test everything in DEV first. PROD only ever receives `main`.
+- Never copy Script Properties from DEV to PROD (or the reverse). Each has its own bot, chats, and counters.

@@ -1,0 +1,12 @@
+{
+  "name": "filter-stock-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Apps Script + AppSheet filter stock tracker (DEV/PROD)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "validate": "node scripts/deploy.mjs --env dev --dry-run",
+    "deploy:dev": "node scripts/deploy.mjs --env dev",
+    "deploy:prod": "node scripts/deploy.mjs --env prod"
+  }
+}
