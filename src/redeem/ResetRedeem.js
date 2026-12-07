@@ -339,7 +339,7 @@ function resetRedeemExcelFiles_(plan, applied, settings, fileMap) {
     });
     const fileEntry = readFileSentEntry_(fileMap[fileKey]);
 
-    const fileNotice = sendTelegramReply_(settings.fileChatId, 0, fileEntry.messageId,
+    const fileNotice = sendTelegramReply_(settings.fileChatId, settings.fileTopicId, fileEntry.messageId,
       buildResetNoticeText_(wholeFile ? "warehouse" : "warehouse-partial", technicians, dateKey));
     if (fileNotice.sent) applied.noticesSent++;
     else applied.telegramFailed.push(technicians + " Excel warning - " + fileNotice.error);

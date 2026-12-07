@@ -4,7 +4,9 @@ function getTelegramSettings_(properties) {
     properties: properties,
     token: displayValue_(properties.getProperty(REDEEM_CONFIG.TELEGRAM_TOKEN_PROPERTY)),
     chatId: displayValue_(properties.getProperty(REDEEM_CONFIG.TELEGRAM_CHAT_ID_PROPERTY)),
-    fileChatId: displayValue_(properties.getProperty(REDEEM_CONFIG.TELEGRAM_FILE_CHAT_ID_PROPERTY))
+    fileChatId: displayValue_(properties.getProperty(REDEEM_CONFIG.TELEGRAM_FILE_CHAT_ID_PROPERTY)),
+    // Optional topic for the redeem Excel file. 0 = no topic (the group's main chat).
+    fileTopicId: Number(displayValue_(properties.getProperty(REDEEM_CONFIG.TELEGRAM_FILE_TOPIC_ID_PROPERTY))) || 0
     // PROVINCE DISABLED: provinceFileChatId: displayValue_(properties.getProperty(SEND_TO_PROVINCE_CONFIG.DEST_CHAT_PROPERTY))
   };
 }
@@ -304,6 +306,8 @@ function exportAndSendViaTelegram_(fileName, caption, sheetName, renderCallback,
   const settings = getTelegramSettings_();
   const token = settings.token;
   const chatId = chatIdOverride || settings.fileChatId;
+  // The topic belongs to the redeem file chat, so it is not used when another chat is given.
+  const threadId = chatIdOverride ? 0 : settings.fileTopicId;
   let temporarySpreadsheetId = "";
   try {
     const temporarySpreadsheet = SpreadsheetApp.create("Temporary " + fileName);
@@ -323,7 +327,7 @@ function exportAndSendViaTelegram_(fileName, caption, sheetName, renderCallback,
     const exportStatus = exportResponse.getResponseCode();
     if (exportStatus < 200 || exportStatus >= 300) throw new Error("Excel export HTTP " + exportStatus);
 
-    return sendTelegramDocument_(token, chatId, exportResponse.getBlob().setName(fileName), caption);
+    return sendTelegramDocument_(token, chatId, exportResponse.getBlob().setName(fileName), caption, threadId);
   } finally {
     if (temporarySpreadsheetId) {
       try { DriveApp.getFileById(temporarySpreadsheetId).setTrashed(true); } catch (cleanupError) {
@@ -333,10 +337,12 @@ function exportAndSendViaTelegram_(fileName, caption, sheetName, renderCallback,
   }
 }
 
-function sendTelegramDocument_(token, chatId, document, caption) {
+function sendTelegramDocument_(token, chatId, document, caption, threadId) {
+  const payload = { chat_id: String(chatId), caption: caption, document: document };
+  if (threadId) payload.message_thread_id = String(threadId);
   const body = assertTelegramOk_(UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/sendDocument", {
     method: "post",
-    payload: { chat_id: String(chatId), caption: caption, document: document },
+    payload: payload,
     muteHttpExceptions: true
   }));
   return body && body.result ? Number(body.result.message_id) || 0 : 0;

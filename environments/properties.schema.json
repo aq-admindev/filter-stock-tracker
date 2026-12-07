@@ -44,6 +44,12 @@
       "description": "Where redeem Excel files go"
     },
     {
+      "name": "TELEGRAM_REDEEM_FILE_TOPIC_ID",
+      "kind": "config",
+      "required": false,
+      "description": "Optional topic (thread) for the redeem Excel file and its reset notices. Unset = group main chat"
+    },
+    {
       "name": "TELEGRAM_PROVINCE_FILE_CHAT_ID",
       "kind": "config",
       "required": false,
