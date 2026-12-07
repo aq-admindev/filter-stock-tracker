@@ -146,6 +146,18 @@
       "description": "Telegram topic for technician SEANG"
     },
     {
+      "name": "TELEGRAM_RETURN_CHAT_ID",
+      "kind": "config",
+      "required": false,
+      "description": "Group that receives a message for each new Return Form row. Feature is off while unset"
+    },
+    {
+      "name": "TELEGRAM_RETURN_TOPIC_ID",
+      "kind": "config",
+      "required": false,
+      "description": "Optional topic (thread) in that group"
+    },
+    {
       "name": "SERVICE_SYNC_TARGET_SPREADSHEET_ID",
       "kind": "state",
       "required": false,
@@ -186,6 +198,12 @@
       "kind": "state",
       "required": false,
       "description": "Legacy trigger version marker"
+    },
+    {
+      "name": "RETURN_NOTIFY_LAST_ROW",
+      "kind": "state",
+      "required": false,
+      "description": "Last Return Form row sent to Telegram. Delete to restart from the current last row"
     }
   ]
 }

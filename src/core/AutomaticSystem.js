@@ -47,10 +47,12 @@ function runAutomaticSystemCycle_() {
     refreshServiceLogCandidates_();
     const returnSyncSummary = syncReturnFormToServiceSync(lockTimeoutMs);
     refreshReturnCandidates_();
+    const returnNotify = runReturnNotifySafely_();
 
     const result = {
       status: statusResult,
-      returnSyncSummary: returnSyncSummary
+      returnSyncSummary: returnSyncSummary,
+      returnNotify: returnNotify
     };
     Logger.log("Automatic system cycle complete: " + JSON.stringify(result));
     return result;
@@ -66,8 +68,27 @@ function runSystemCycleNow() {
       return "The automatic system is already running. Skipped this manual run to avoid overlap.\n\n" + result.returnSyncSummary;
     }
     return "Cycle complete.\n\nStatus rows updated: " + result.status.updated
-      + "\n" + result.returnSyncSummary;
+      + "\n" + result.returnSyncSummary
+      + "\n" + describeReturnNotify_(result.returnNotify);
   });
+}
+
+// Telegram trouble must never stop the status / return sync, so errors are logged, not thrown.
+function runReturnNotifySafely_() {
+  try {
+    return notifyNewReturnRows_();
+  } catch (error) {
+    Logger.log("Return Telegram notification failed: " + error.stack);
+    return { sent: 0, error: error.message };
+  }
+}
+
+function describeReturnNotify_(result) {
+  if (!result) return "";
+  let text = "Return messages sent to Telegram: " + result.sent;
+  if (result.note) text += " (" + result.note + ")";
+  if (result.error) text += "\nReturn message error: " + result.error;
+  return text;
 }
 
 function removeAutomaticSystemTriggers_() {

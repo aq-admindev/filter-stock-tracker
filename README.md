@@ -151,7 +151,26 @@ One trigger, `runAutomaticSystemCycle`, every minute. Order matters:
 3. `syncReturnFormToServiceSync` — apply returns
 4. `refreshReturnCandidates_` — rebuild the pending-returns lookup tab
 
+5. `notifyNewReturnRows_` — send a Telegram message for each new Return Form row
+
 Step 2 must follow step 1, or the lookup tab still offers jobs that were just completed.
+
+**Return messages** (`sync/ReturnNotify.js`): every new row AppSheet adds to `Return Form` (IN or OUT)
+is posted to `TELEGRAM_RETURN_CHAT_ID`:
+
+```
+💧 Filter Report for Date: 07/12/2026
+Filter ID: FIL-20261207-0018
+~ Take From: KHEMARA
+~  Category: Service
+~  Stock Type: OUT
+~  Filters: [U-AC] 1, [U-NO] 1, [L-SD] 3
+```
+
+`Filter ID` is the row's `ID` column, `Take From` is `Return From`, and Filters lists every non-zero
+`Return Filters [CODE]` column. Each row is sent once (`RETURN_NOTIFY_LAST_ROW` remembers the last row
+sent). The first run starts from the current last row, so old rows are not sent. A failed send is
+retried next minute and never stops the cycle.
 
 Install it by running `setupAutomaticSystem` once from the editor. A ScriptLock makes a slow
 cycle skip rather than overlap the next one.
@@ -193,13 +212,15 @@ No credentials are in the code. Set these in **Project Settings → Script Prope
 | `TELEGRAM_REDEEM_FILE_CHAT_ID` | Where redeem Excel files go |
 | `TELEGRAM_PROVINCE_FILE_CHAT_ID` | Where province Excel files go |
 | `TELEGRAM_TOPIC_ID_<NAME>` | One per technician — 16 of them, listed in `config/Config.js` |
+| `TELEGRAM_RETURN_CHAT_ID` | Optional. Group that gets a message for every new Return Form row (off while unset) |
+| `TELEGRAM_RETURN_TOPIC_ID` | Optional. Topic inside that group |
 | `ENV_NAME` | `DEV` or `PROD`. DEV menus show `[DEV]` |
 | `EXPECTED_SPREADSHEET_ID` | This environment's spreadsheet ID. Menus and the cycle refuse to touch any other sheet |
 | `MAINTENANCE_MODE` | `true` during a release: the cycle skips and menus refuse. Delete it or set `false` afterwards |
 
 **The script sets and maintains** (don't edit): `TELEGRAM_SENT_KEYS`,
 `TELEGRAM_REDEEM_FILE_SENT_DATES`, `TELEGRAM_PROVINCE_FILE_SENT_KEYS`, `REDEEM_ID_COUNTERS`, `REDEEM_REPLACED_IDS`,
-`SERVICE_SYNC_TARGET_SPREADSHEET_ID`, `RETURN_FORM_TRIGGER_VERSION`.
+`SERVICE_SYNC_TARGET_SPREADSHEET_ID`, `RETURN_FORM_TRIGGER_VERSION`, `RETURN_NOTIFY_LAST_ROW`.
 
 The full list of names (never values) is in `environments/properties.schema.json`. Run
 `checkEnvironment()` from the Apps Script editor to see which are missing; it never prints values.
