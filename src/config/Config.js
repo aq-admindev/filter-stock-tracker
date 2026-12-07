@@ -137,6 +137,16 @@ const REDEEM_REQUIRED_HEADERS = Object.freeze([
   "Location Pin", "Service By", "Status", "Error"
 ]);
 
+// Telegram message for every new Return Form row (see sync/ReturnNotify.js).
+// Off until TELEGRAM_RETURN_CHAT_ID is set in Script Properties.
+const RETURN_NOTIFY_CONFIG = Object.freeze({
+  CHAT_ID_PROPERTY: "TELEGRAM_RETURN_CHAT_ID",
+  TOPIC_ID_PROPERTY: "TELEGRAM_RETURN_TOPIC_ID",
+  LAST_ROW_PROPERTY: "RETURN_NOTIFY_LAST_ROW",
+  MAX_PER_CYCLE: 20,
+  DATE_FORMAT: "dd/MM/yyyy"
+});
+
 const RETURN_REQUIRED_HEADERS = Object.freeze([
   "ID", "Return Date", "Return From", "Client Name", "Return Category", "Stock Type", "Remark"
 ]);
