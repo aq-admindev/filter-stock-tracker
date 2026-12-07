@@ -203,6 +203,8 @@ Two menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 
 No credentials are in the code. Set these in **Project Settings → Script Properties**.
 
+**Step-by-step setup checklist (what to enter, where to find each value): [docs/SCRIPT_PROPERTIES.md](docs/SCRIPT_PROPERTIES.md)**
+
 **You set:**
 
 | Property | For |
