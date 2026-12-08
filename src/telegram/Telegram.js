@@ -212,11 +212,20 @@ function sendRedeemListExcel_(serviceDate, serviceDateKey, timeZone, groups) {
       saveSentMap_(properties, REDEEM_CONFIG.TELEGRAM_FILE_SENT_PROPERTY, sentDates);
       sent++;
     } catch (error) {
-      failed.push(technicianLabel + " (" + error.message + ")");
+      failed.push(technicianLabel + " (" + error.message + ")" + describePermissionHint_(error));
     }
   });
 
   return { sent: sent, skipped: skipped, empty: false, failed: failed.join("\n") };
+}
+
+// The Excel is built in the Google Drive of whoever clicked, so a missing Drive permission
+// shows up here and nowhere else.
+function describePermissionHint_(error) {
+  if (!/permission|HTTP 40[13]/i.test(String(error && error.message))) return "";
+  return " - the account that clicked has not allowed Google Drive access."
+    + " Fix: open myaccount.google.com/permissions, remove this script, reload the"
+    + " spreadsheet, run again and tick every box.";
 }
 
 function safeSheetName_(name) {

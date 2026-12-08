@@ -57,6 +57,11 @@ function requireSheet_(spreadsheet, name) {
 }
 
 function runMenuAction_(title, action) {
+  // Menus run as the person who clicks. If they unticked a permission on Google's consent
+  // screen (often Google Drive, needed for the redeem Excel), this shows the consent prompt
+  // again before anything is sent, instead of sending the texts and failing on the Excel.
+  // It must stay outside the try: catching it would swallow the prompt.
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   try {
     assertNotInMaintenance_();
     assertEnvironment_(SpreadsheetApp.getActiveSpreadsheet());
