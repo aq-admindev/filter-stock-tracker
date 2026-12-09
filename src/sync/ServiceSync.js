@@ -82,7 +82,10 @@ function registerRedeemTracking_(rows, groups, serviceDate, listType, timeZone) 
       "Model Qty": modelQty,
       "Original Status": row.Status,
       "Latest Status": row.Status,
-      "Tracking Result": trackingResultForStatus_(row.Status),
+      // A job just dispatched is not done yet, whatever its schedule status says (e.g.
+      // "Service Form + Invoice" is what to bring, not a result). Only an AppSheet submission
+      // moves it off Waiting, so it can still be reset and appears in the AppSheet drop-down.
+      "Tracking Result": SERVICE_SYNC_RESULT.WAITING,
       "Last Synced At": generatedAt,
       "Source Hash": buildScheduleRowHash_(row, timeZone)
     };
