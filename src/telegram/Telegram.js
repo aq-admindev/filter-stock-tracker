@@ -376,15 +376,18 @@ function buildTelegramMessage_(services, timeZone, startIndex) {
       + (displayValue_(service.Status) ? " " + displayValue_(service.Status) : "");
 
     const remark = displayValue_(service.Remark);
-    return [
-      clientLine,
-      displayValue_(service.Phone),
-      displayValue_(service.Address),
-      displayValue_(service["Location Pin"]),
-      remark,
-      displayValue_(service.Filter),
-      "━━━━━━━━━━━━━━━━━"
-    ].join("\n");
+    const time = displayValue_(service[REDEEM_CONFIG.SERVICE_TIME_HEADER]);
+    // The time line is left out entirely when the row has no time.
+    return [clientLine]
+      .concat(time ? ["Time: " + time] : [])
+      .concat([
+        displayValue_(service.Phone),
+        displayValue_(service.Address),
+        displayValue_(service["Location Pin"]),
+        remark,
+        displayValue_(service.Filter),
+        "━━━━━━━━━━━━━━━━━"
+      ]).join("\n");
   });
 
   return header + "\n\n" + entries.join("\n");

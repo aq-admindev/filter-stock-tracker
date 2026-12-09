@@ -36,6 +36,22 @@ function readTableFromSheet_(sheet, headerRow, dataStartRow) {
   }) };
 }
 
+// Replaces one column's values with the text the sheet shows (e.g. "9:00 AM" instead of a
+// 1899 Date object for a time cell). Does nothing when the column is missing.
+function useDisplayValuesForColumn_(sheet, table, header, dataStartRow) {
+  const column = table.headers.indexOf(header);
+  if (column === -1 || !table.rows.length) return;
+  const values = sheet.getRange(dataStartRow, column + 1, table.rows.length, 1).getDisplayValues();
+  table.rows.forEach(function (row, index) { row[header] = String(values[index][0]).trim(); });
+}
+
+// Service Schedule, with the Time column (Q) read as the text shown in the sheet.
+function readServiceScheduleTable_(sheet) {
+  const table = readTableFromSheet_(sheet, REDEEM_CONFIG.SERVICE_HEADER_ROW, REDEEM_CONFIG.SERVICE_DATA_START_ROW);
+  useDisplayValuesForColumn_(sheet, table, REDEEM_CONFIG.SERVICE_TIME_HEADER, REDEEM_CONFIG.SERVICE_DATA_START_ROW);
+  return table;
+}
+
 function findSheetByName_(spreadsheet, name) {
   const wanted = normalizeText_(name);
   return spreadsheet.getSheets().find(function (sheet) { return normalizeText_(sheet.getName()) === wanted; }) || null;

@@ -2,6 +2,8 @@ const REDEEM_CONFIG = Object.freeze({
   SERVICE_SHEET: "Service Schedule",
   SERVICE_HEADER_ROW: 7,
   SERVICE_DATA_START_ROW: 9,
+  // Optional column (Q) shown in the technician's Telegram message. Blank = not shown.
+  SERVICE_TIME_HEADER: "Time",
   SHEET_NAME: "Redeem Filter List",
   TIME_ZONE: "Asia/Phnom_Penh",
   TELEGRAM_TOKEN_PROPERTY: "TELEGRAM_BOT_TOKEN",

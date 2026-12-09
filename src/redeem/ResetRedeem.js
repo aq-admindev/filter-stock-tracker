@@ -23,11 +23,7 @@ function planRedeemReset_(spreadsheet, timeZone) {
   const syncSheet = requireSheet_(spreadsheet, SERVICE_SYNC_CONFIG.SHEET_NAME);
   const syncTable = getServiceSyncTable_(syncSheet);
   const scheduleSheet = requireSheet_(spreadsheet, REDEEM_CONFIG.SERVICE_SHEET);
-  const scheduleTable = readTableFromSheet_(
-    scheduleSheet,
-    REDEEM_CONFIG.SERVICE_HEADER_ROW,
-    REDEEM_CONFIG.SERVICE_DATA_START_ROW
-  );
+  const scheduleTable = readServiceScheduleTable_(scheduleSheet);
   const scheduleById = {};
   scheduleTable.rows.forEach(function (row) {
     const id = displayValue_(row.ID);
@@ -189,7 +185,7 @@ function describeRowChange_(record, scheduleRow, timeZone) {
   const storedHash = displayValue_(record["Source Hash"]);
   if (!storedHash) return details.length ? details.join("; ") : "";
   if (storedHash === buildScheduleRowHash_(scheduleRow, timeZone)) return "";
-  if (!details.length) return "other message details changed (address, phone, pin or remark)";
+  if (!details.length) return "other message details changed (address, phone, pin, remark or time)";
   return details.join("; ");
 }
 
