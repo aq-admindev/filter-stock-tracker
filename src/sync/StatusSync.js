@@ -128,12 +128,8 @@ function syncServiceStatuses_(lockTimeoutMs) {
       if (syncError) {
         errors++;
       } else if (!latest) {
-        const inferredResult = trackingResultForStatus_(tracking["Latest Status"]);
-        if (inferredResult !== SERVICE_SYNC_RESULT.WAITING
-            && [SERVICE_SYNC_RESULT.REALLOCATED, SERVICE_SYNC_RESULT.RETURNED]
-              .map(normalizeText_).indexOf(normalizeText_(tracking["Tracking Result"])) === -1) {
-          tracking["Tracking Result"] = inferredResult;
-        }
+        // No submission yet: leave Tracking Result alone. The status the row was generated
+        // with is a plan, not a result, so it must not turn the row into Used by itself.
         waiting++;
       } else {
         const latestStatus = displayValue_(latest["#Status"]);

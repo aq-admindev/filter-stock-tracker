@@ -212,11 +212,21 @@ function sendRedeemListExcel_(serviceDate, serviceDateKey, timeZone, groups) {
       saveSentMap_(properties, REDEEM_CONFIG.TELEGRAM_FILE_SENT_PROPERTY, sentDates);
       sent++;
     } catch (error) {
-      failed.push(technicianLabel + " (" + error.message + ")");
+      failed.push(technicianLabel + " (" + error.message + ")" + describePermissionHint_(error));
     }
   });
 
   return { sent: sent, skipped: skipped, empty: false, failed: failed.join("\n") };
+}
+
+// The Excel is built as a temporary file in the Google Drive of whoever clicked. When that
+// account's storage is full (or Drive access was refused), Google answers with a
+// "permission" error even though nothing is wrong with the Tracker's sharing.
+function describePermissionHint_(error) {
+  if (!/permission|HTTP 40[13]/i.test(String(error && error.message))) return "";
+  return "\nThe Excel is made in the Google Drive of the person who clicked. Check that their"
+    + " Google storage is not full (one.google.com/storage) and that they allowed Google Drive"
+    + " access. Then click Generate again: messages already sent are not sent twice.";
 }
 
 function safeSheetName_(name) {

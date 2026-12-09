@@ -34,7 +34,7 @@ look at the log). It lists any missing property **names** and never shows values
 | `TELEGRAM_CHAT_ID` | Group ID (starts with `-100`) | Technician group, which holds one topic per technician |
 | `TELEGRAM_REDEEM_FILE_CHAT_ID` | Group ID (starts with `-100`) | Redeem Excel files for the warehouse |
 
-## 4. Technician topics (required: all 16)
+## 4. Technician topics (required: all 25)
 
 Each is the **topic ID** inside the technician group (`TELEGRAM_CHAT_ID`). If one is missing, generating a
 list stops with an error instead of sending to the wrong place.
@@ -57,6 +57,15 @@ list stops with an error instead of sending to the wrong place.
 | THAVY | `TELEGRAM_TOPIC_ID_THAVY` |
 | VATHANA | `TELEGRAM_TOPIC_ID_VATHANA` |
 | YA | `TELEGRAM_TOPIC_ID_YA` |
+| SOTHARITH | `TELEGRAM_TOPIC_ID_SOTHARITH` |
+| SOKRAKSA | `TELEGRAM_TOPIC_ID_SOKRAKSA` |
+| SOPHEAK | `TELEGRAM_TOPIC_ID_SOPHEAK` |
+| SOKHENG | `TELEGRAM_TOPIC_ID_SOKHENG` |
+| VUTHA | `TELEGRAM_TOPIC_ID_VUTHA` |
+| LORNGDY | `TELEGRAM_TOPIC_ID_LORNGDY` |
+| SEAVSA EK | `TELEGRAM_TOPIC_ID_SEAVSA_EK` |
+| CHANARIACH | `TELEGRAM_TOPIC_ID_CHANARIACH` |
+| KIMHAP | `TELEGRAM_TOPIC_ID_KIMHAP` |
 
 *Adding a technician:* add them to `TELEGRAM_TOPIC_PROPERTY_BY_TECHNICIAN` in `src/config/Config.js`,
 deploy, then add the new `TELEGRAM_TOPIC_ID_<NAME>` property in **both** DEV and PROD.
@@ -118,7 +127,7 @@ The link looks like `https://t.me/c/1234567890/`**`15`**`/890`. The **middle num
 - [ ] `TELEGRAM_BOT_TOKEN` = **DEV** bot token
 - [ ] `TELEGRAM_CHAT_ID` = DEV technician group
 - [ ] `TELEGRAM_REDEEM_FILE_CHAT_ID` = DEV redeem file group
-- [ ] 16 × `TELEGRAM_TOPIC_ID_<NAME>` (DEV topics)
+- [ ] 25 × `TELEGRAM_TOPIC_ID_<NAME>` (DEV topics)
 - [ ] Optional: `TELEGRAM_REDEEM_FILE_TOPIC_ID`, `TELEGRAM_RETURN_CHAT_ID`, `TELEGRAM_RETURN_TOPIC_ID`
 - [ ] Run `checkEnvironment` → `Environment: DEV`, `Spreadsheet guard: OK`, `All required properties are set.`
 
@@ -128,7 +137,7 @@ The link looks like `https://t.me/c/1234567890/`**`15`**`/890`. The **middle num
 - [ ] `TELEGRAM_BOT_TOKEN` = **PROD** bot token
 - [ ] `TELEGRAM_CHAT_ID` = PROD technician group
 - [ ] `TELEGRAM_REDEEM_FILE_CHAT_ID` = PROD redeem file group
-- [ ] 16 × `TELEGRAM_TOPIC_ID_<NAME>` (PROD topics)
+- [ ] 25 × `TELEGRAM_TOPIC_ID_<NAME>` (PROD topics)
 - [ ] Optional: `TELEGRAM_REDEEM_FILE_TOPIC_ID`, `TELEGRAM_RETURN_CHAT_ID`, `TELEGRAM_RETURN_TOPIC_ID`
 - [ ] Run `checkEnvironment` → `Environment: PROD`, `Spreadsheet guard: OK`, `All required properties are set.`
 
