@@ -179,6 +179,7 @@ function getActiveDateKeys_(timeZone) {
 function normalizeScheduleTechnician_(value) {
   return displayValue_(value).split(":", 1)[0]
     .replace(/\s*\(SERVICE\)\s*/i, "")
+    .replace(/[\s_]+SERVICE\s*$/i, "")
     .trim()
     .toUpperCase();
 }
