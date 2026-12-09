@@ -44,7 +44,7 @@ function generateRedeemListsForDate_(targetDate, dateLabel) {
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
     const timeZone = spreadsheet.getSpreadsheetTimeZone() || REDEEM_CONFIG.TIME_ZONE;
     const targetDateKey = dateToKey_(targetDate, timeZone);
-    const table = readSheetTable_(REDEEM_CONFIG.SERVICE_SHEET, REDEEM_CONFIG.SERVICE_HEADER_ROW, REDEEM_CONFIG.SERVICE_DATA_START_ROW);
+    const table = readServiceScheduleTable_(requireSheet_(spreadsheet, REDEEM_CONFIG.SERVICE_SHEET));
     requireHeaders_(table.headers, REDEEM_REQUIRED_HEADERS.concat(["ID"]));
 
     const targetRows = table.rows.filter(function (row) { return dateToKey_(row.Date, timeZone) === targetDateKey; });

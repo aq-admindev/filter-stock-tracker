@@ -113,7 +113,7 @@ function buildScheduleRowHash_(row, timeZone) {
   const filters = combineFilterItems_(parseFilters_(row.Filter).items)
     .map(function (item) { return item.code + "x" + item.qty; })
     .sort();
-  return sha256Hex_(JSON.stringify({
+  const content = {
     date: dateToKey_(row.Date, timeZone),
     area: displayValue_(row.Area),
     serviceBy: displayValue_(row["Service By"]),
@@ -126,7 +126,11 @@ function buildScheduleRowHash_(row, timeZone) {
     locationPin: displayValue_(row["Location Pin"]),
     remark: displayValue_(row.Remark),
     filters: filters
-  }));
+  };
+  // Added only when set, so rows without a time keep the hash they were generated with.
+  const time = displayValue_(row[REDEEM_CONFIG.SERVICE_TIME_HEADER]);
+  if (time) content.time = time;
+  return sha256Hex_(JSON.stringify(content));
 }
 
 function getServiceSyncTable_(sheet) {
