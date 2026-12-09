@@ -152,6 +152,60 @@
       "description": "Telegram topic for technician SEANG"
     },
     {
+      "name": "TELEGRAM_TOPIC_ID_SOTHARITH",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SOTHARITH"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SOKRAKSA",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SOKRAKSA"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SOPHEAK",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SOPHEAK"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SOKHENG",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SOKHENG"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_VUTHA",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician VUTHA"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_LORNGDY",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician LORNGDY"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_SEAVSA_EK",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician SEAVSA EK"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_CHANARIACH",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician CHANARIACH"
+    },
+    {
+      "name": "TELEGRAM_TOPIC_ID_KIMHAP",
+      "kind": "config",
+      "required": true,
+      "description": "Telegram topic for technician KIMHAP"
+    },
+    {
       "name": "TELEGRAM_RETURN_CHAT_ID",
       "kind": "config",
       "required": false,

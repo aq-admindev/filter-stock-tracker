@@ -203,6 +203,8 @@ Two menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 
 No credentials are in the code. Set these in **Project Settings → Script Properties**.
 
+**Step-by-step setup checklist (what to enter, where to find each value): [docs/SCRIPT_PROPERTIES.md](docs/SCRIPT_PROPERTIES.md)**
+
 **You set:**
 
 | Property | For |
@@ -212,7 +214,7 @@ No credentials are in the code. Set these in **Project Settings → Script Prope
 | `TELEGRAM_REDEEM_FILE_CHAT_ID` | Where redeem Excel files go |
 | `TELEGRAM_REDEEM_FILE_TOPIC_ID` | Optional. Topic for the redeem Excel file (and its reset notices) inside that group |
 | `TELEGRAM_PROVINCE_FILE_CHAT_ID` | Where province Excel files go |
-| `TELEGRAM_TOPIC_ID_<NAME>` | One per technician — 16 of them, listed in `config/Config.js` |
+| `TELEGRAM_TOPIC_ID_<NAME>` | One per technician — 25 of them, listed in `config/Config.js` |
 | `TELEGRAM_RETURN_CHAT_ID` | Optional. Group that gets a message for every new Return Form row (off while unset) |
 | `TELEGRAM_RETURN_TOPIC_ID` | Optional. Topic inside that group |
 | `ENV_NAME` | `DEV` or `PROD`. DEV menus show `[DEV]` |
