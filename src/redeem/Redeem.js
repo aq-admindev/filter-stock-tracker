@@ -140,8 +140,6 @@ function generateRedeemListsForDate_(targetDate, dateLabel) {
       group.replaces = replacements.pending[redeemPairKey_(targetDateKey, group.serviceBy)] || [];
     });
 
-    if (syncSheet && heldPlan.hasWork) applyHeldFilterUse_(syncSheet, heldPlan);
-
     const redeemSheet = getOrRenameRedeemSheet_(spreadsheet);
     renderRedeemLists_(redeemSheet, groups, targetDate, timeZone);
     const messageableRows = valid;
@@ -150,7 +148,12 @@ function generateRedeemListsForDate_(targetDate, dateLabel) {
       .map(function (group) { return group.technician; });
     const redeemFile = sendRedeemListExcel_(targetDate, targetDateKey, timeZone,
       groups.filter(function (group) { return group.filters.size > 0; }));
+    // Held filters are taken off the earlier jobs only once the Excel is out, together with
+    // registering the new jobs. If the Excel fails, Service Sync is left untouched, so the
+    // next Generate plans the same held filters again instead of finding them already gone
+    // and sending the warehouse to issue them a second time.
     if (!redeemFile.failed) {
+      if (syncSheet && heldPlan.hasWork) applyHeldFilterUse_(syncSheet, heldPlan);
       registerRedeemTracking_(redeemRows, groups, targetDate, dateLabel, timeZone);
       settleRedeemReplacements_(replacements, groups, targetDateKey);
       setScheduleIdFontColor_(spreadsheet, table.headers,
