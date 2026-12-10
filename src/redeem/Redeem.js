@@ -143,7 +143,7 @@ function generateRedeemListsForDate_(targetDate, dateLabel) {
     if (syncSheet && heldPlan.hasWork) applyHeldFilterUse_(syncSheet, heldPlan);
 
     const redeemSheet = getOrRenameRedeemSheet_(spreadsheet);
-    renderRedeemLists_(redeemSheet, groups, targetDate, timeZone);
+    const qrMissing = groups.length > 0 && !renderRedeemLists_(redeemSheet, groups, targetDate, timeZone);
     const messageableRows = valid;
     const telegram = sendClientTelegramMessages_(messageableRows, targetDateKey, timeZone);
     const excelSkipped = groups.filter(function (group) { return group.filters.size === 0; })
@@ -175,7 +175,8 @@ function generateRedeemListsForDate_(targetDate, dateLabel) {
       redeemFileFailed: redeemFile.failed,
       excelSkipped: excelSkipped,
       heldReminders: heldPlan.reminders,
-      autoMoves: heldPlan.moveSummary || []
+      autoMoves: heldPlan.moveSummary || [],
+      qrMissing: qrMissing
     };
   });
 }
@@ -197,6 +198,9 @@ function buildRedeemResultMessage_(result) {
   if (result.redeemFileEmpty) lines.push("Redeem Excel: not sent because there are no redeem filters.");
   else if (result.redeemFileFailed) lines.push("Redeem Excel failed and will retry: " + result.redeemFileFailed);
   else lines.push("Redeem Excel sent: " + result.redeemFileSent + "; already sent: " + result.redeemFileSkipped + ".");
+  if (result.qrMissing) {
+    lines.push("QR code: not added - too many technicians for one QR. The list itself is complete.");
+  }
   if (result.excelSkipped && result.excelSkipped.length) {
     lines.push("No Excel (nothing to claim from warehouse): " + result.excelSkipped.join(", "));
   }
@@ -356,18 +360,16 @@ function markRedeemIdsReplaced_(state, dateKey, serviceBy, redeemIds) {
   if (ids.length) state.pending[key] = ids;
 }
 
-// `payload` is an object. It is written pretty-printed; if that is too big for a QR code,
-// the compact one-line JSON is used instead.
+// `payload` is an object, written as compact one-line JSON: pretty-printing made the QR about
+// 25% bigger for the same data. Shown at QR_PX_PER_MODULE pixels per QR square, within
+// QR_MIN_SIZE_PX..QR_MAX_SIZE_PX. Returns the size shown, or 0 when no QR could be made
+// (too much data for a QR code).
 function insertRedeemQr_(sheet, row, column, payload) {
   try {
-    let qr;
-    try {
-      qr = buildQrPng_(formatQrJson_(payload), 4);
-    } catch (prettyError) {
-      qr = buildQrPng_(JSON.stringify(payload), 4);
-    }
+    const qr = buildQrPng_(JSON.stringify(payload), 4);
+    const modules = qr.width / 4; // buildQrPng_ draws 4 PNG pixels per square, quiet zone included
     const displaySize = Math.min(REDEEM_CONFIG.QR_MAX_SIZE_PX,
-      Math.max(REDEEM_CONFIG.QR_MIN_SIZE_PX, Math.round(qr.width / 2)));
+      Math.max(REDEEM_CONFIG.QR_MIN_SIZE_PX, Math.round(modules * REDEEM_CONFIG.QR_PX_PER_MODULE)));
     sheet.insertImage(qr.blob, column, row, 4, 4).setWidth(displaySize).setHeight(displaySize);
     sheet.setRowHeight(row, displaySize + 8);
     return displaySize;
@@ -447,7 +449,7 @@ function renderRedeemLists_(sheet, groups, date, timeZone) {
     sheet.getRange(startRow, 1, row - startRow + 1, 5).setVerticalAlignment("middle");
     row += 3;
   });
-  insertRedeemQr_(sheet, row - 2, REDEEM_CONFIG.QR_COLUMN, buildRedeemQrPayload_(groups, date, timeZone));
+  return insertRedeemQr_(sheet, row - 2, REDEEM_CONFIG.QR_COLUMN, buildRedeemQrPayload_(groups, date, timeZone));
 }
 
 function drawFilterSection_(sheet, row, filterRows, alreadyChecked) {
