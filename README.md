@@ -105,7 +105,10 @@ again, the next list replaces both (`0003 → 0006 → 0009` gives 0009 `["…-0
 The links live in the `REDEEM_REPLACED_IDS` Script Property and are dropped after the date passes.
 The scan system should: refuse an ID that a later scan listed in `replaces`, and for an update
 give only the difference from what it already issued for the replaced IDs. Filters use the sheet's own
-`CODExQTY` text to keep the QR small. It still scans with 16 technicians × 10 filters.
+`CODExQTY` text and the JSON is written on one line, to keep the QR small. It is shown at
+1.5 px per QR square, 120–240 px (`QR_*` in `config/Config.js`). Somewhere past 20 technicians (depends on filters)
+in one run is more data than a QR code can hold: the list is still generated and sent, without
+a QR, and the result message says so.
 
 The Send To Province Excel carries the same kind of QR, with
 `{"v":1,"type":"province","id":"REQ-…","date":"…","client":"…","requestBy":"…","items":[{"code":"L-SD","qty":3}]}`.
