@@ -148,6 +148,8 @@ function generateRedeemListsForDate_(targetDate, dateLabel) {
       .map(function (group) { return group.technician; });
     const redeemFile = sendRedeemListExcel_(targetDate, targetDateKey, timeZone,
       groups.filter(function (group) { return group.filters.size > 0; }));
+    writeSendErrors_(spreadsheet, targetRows, errorColumn, telegram.failedRows,
+      redeemFile.failed ? redeemRows : [], redeemFile.failed);
     // Held filters are taken off the earlier jobs only once the Excel is out, together with
     // registering the new jobs. If the Excel fails, Service Sync is left untouched, so the
     // next Generate plans the same held filters again instead of finding them already gone
@@ -182,6 +184,20 @@ function generateRedeemListsForDate_(targetDate, dateLabel) {
       qrMissing: qrMissing
     };
   });
+}
+
+// After sending: a row whose Telegram message (or the redeem Excel) still failed after the
+// retries gets the reason in the Error column. The next Generate clears it and sends again.
+function writeSendErrors_(spreadsheet, targetRows, errorColumn, telegramFailedRows, excelRows, excelError) {
+  const rowErrors = new Map(telegramFailedRows || []);
+  (excelRows || []).forEach(function (row) {
+    const excelText = "Redeem Excel not sent: " + displayValue_(excelError).split("\n")[0]
+      + ". Click Generate again to resend.";
+    const current = rowErrors.get(row.__rowNumber);
+    rowErrors.set(row.__rowNumber, current ? current + "; " + excelText : excelText);
+  });
+  if (!rowErrors.size) return;
+  writeRedeemRowErrors_(spreadsheet, targetRows, errorColumn, rowErrors);
 }
 
 function buildRedeemResultMessage_(result) {
@@ -447,7 +463,7 @@ function renderRedeemLists_(sheet, groups, date, timeZone) {
     row += 1;
     sheet.getRange(row, 1).setValue("Prepared By:").setFontWeight("bold");
     sheet.getRange(row, 4).setValue("Take By:").setFontWeight("bold");
-    row++;
+    row += 2; // one blank row between the two signature lines, room to sign
     sheet.getRange(row, 1).setValue("Packed By:").setFontWeight("bold");
     sheet.getRange(startRow, 1, row - startRow + 1, 5).setVerticalAlignment("middle");
     row += 3;

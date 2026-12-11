@@ -21,6 +21,47 @@ function assertTelegramOk_(response) {
   return result;
 }
 
+function newTelegramRetryState_() {
+  return { deadline: Date.now() + REDEEM_CONFIG.TELEGRAM_RETRY_BUDGET_MS };
+}
+
+// One Telegram call, retried when Telegram says "Too Many Requests" (429, waiting the
+// retry_after it gives), on a server error (5xx), or when the request itself fails.
+// Anything else (wrong chat, missing topic, ...) fails at once: retrying would not help.
+// All retries of one run share retryState, so the waiting together stays within the budget.
+function fetchTelegramWithRetry_(url, options, retryState) {
+  retryState = retryState || newTelegramRetryState_();
+  let lastError = null;
+  for (let attempt = 1; attempt <= REDEEM_CONFIG.TELEGRAM_MAX_ATTEMPTS; attempt++) {
+    let waitMs = 2000 * attempt;
+    let response = null;
+    try {
+      response = UrlFetchApp.fetch(url, options);
+    } catch (error) {
+      lastError = error; // network trouble or timeout: try again
+    }
+    if (response) {
+      const status = response.getResponseCode();
+      let body = null;
+      try { body = JSON.parse(response.getContentText()); } catch (ignore) {}
+      if (status >= 200 && status < 300 && body && body.ok === true) return body;
+      lastError = new Error(body && body.description ? body.description : "Telegram HTTP " + status);
+      if (status === 429) {
+        const retryAfter = body && body.parameters ? Number(body.parameters.retry_after) || 0 : 0;
+        waitMs = (retryAfter || 3) * 1000 + 500;
+      } else if (status < 500) {
+        throw lastError;
+      }
+    }
+    if (attempt === REDEEM_CONFIG.TELEGRAM_MAX_ATTEMPTS) break;
+    if (Date.now() + waitMs > retryState.deadline) {
+      throw new Error(lastError.message + " (gave up: Telegram kept asking to wait)");
+    }
+    Utilities.sleep(waitMs);
+  }
+  throw new Error(lastError.message + " (after " + REDEEM_CONFIG.TELEGRAM_MAX_ATTEMPTS + " tries)");
+}
+
 function loadSentMap_(properties, propertyKey) {
   try { return JSON.parse(properties.getProperty(propertyKey) || "{}"); } catch (ignore) { return {}; }
 }
@@ -37,7 +78,7 @@ function saveSentMap_(properties, propertyKey, sentMap) {
 }
 
 function sendClientTelegramMessages_(rows, todayKey, timeZone) {
-  if (!rows.length) return { sent: 0, skipped: 0, failed: [] };
+  if (!rows.length) return { sent: 0, skipped: 0, failed: [], failedRows: new Map() };
   const settings = getTelegramSettings_();
   if (!settings.token || !settings.chatId) throw new Error("Telegram is not configured. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Script Properties.");
   const token = settings.token;
@@ -77,26 +118,31 @@ function sendClientTelegramMessages_(rows, todayKey, timeZone) {
     });
   });
 
-  if (groupList.length) {
-    const requests = groupList.map(function (entry) {
-      return Object.assign({ url: "https://api.telegram.org/bot" + token + "/sendMessage" }, entry.httpOptions);
-    });
-    const responses = UrlFetchApp.fetchAll(requests);
-    groupList.forEach(function (entry, index) {
-      try {
-        const body = assertTelegramOk_(responses[index]);
-        const messageId = body && body.result ? Number(body.result.message_id) || 0 : 0;
-        entry.rows.forEach(function (row) {
-          sentKeys[telegramKey_(row, todayKey)] = messageId || true;
-        });
-        sent += entry.rows.length;
-      } catch (error) {
-        failed.push(entry.serviceBy + " (" + error.message + ")");
-      }
-    });
-  }
+  // One message at a time: sending them all at once made Telegram refuse some of them.
+  // Each success is saved straight away, so if the run is cut short nothing is sent twice.
+  const url = "https://api.telegram.org/bot" + token + "/sendMessage";
+  const retryState = newTelegramRetryState_();
+  const failedRows = new Map();
+  groupList.forEach(function (entry, index) {
+    if (index > 0) Utilities.sleep(REDEEM_CONFIG.TELEGRAM_SEND_GAP_MS);
+    try {
+      const body = fetchTelegramWithRetry_(url, entry.httpOptions, retryState);
+      const messageId = body && body.result ? Number(body.result.message_id) || 0 : 0;
+      entry.rows.forEach(function (row) {
+        sentKeys[telegramKey_(row, todayKey)] = messageId || true;
+      });
+      saveSentMap_(settings.properties, REDEEM_CONFIG.TELEGRAM_SENT_PROPERTY, sentKeys);
+      sent += entry.rows.length;
+    } catch (error) {
+      failed.push(entry.serviceBy + " (" + error.message + ")");
+      entry.rows.forEach(function (row) {
+        failedRows.set(row.__rowNumber, "Telegram message not sent: " + error.message
+          + ". Click Generate again to resend.");
+      });
+    }
+  });
   saveSentMap_(settings.properties, REDEEM_CONFIG.TELEGRAM_SENT_PROPERTY, sentKeys);
-  return { sent: sent, skipped: skipped, failed: failed };
+  return { sent: sent, skipped: skipped, failed: failed, failedRows: failedRows };
 }
 
 function chunkTelegramRows_(rows, timeZone) {
@@ -350,11 +396,11 @@ function exportAndSendViaTelegram_(fileName, caption, sheetName, renderCallback,
 function sendTelegramDocument_(token, chatId, document, caption, threadId) {
   const payload = { chat_id: String(chatId), caption: caption, document: document };
   if (threadId) payload.message_thread_id = String(threadId);
-  const body = assertTelegramOk_(UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/sendDocument", {
+  const body = fetchTelegramWithRetry_("https://api.telegram.org/bot" + token + "/sendDocument", {
     method: "post",
     payload: payload,
     muteHttpExceptions: true
-  }));
+  });
   return body && body.result ? Number(body.result.message_id) || 0 : 0;
 }
 
