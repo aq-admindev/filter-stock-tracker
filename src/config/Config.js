@@ -15,6 +15,12 @@ const REDEEM_CONFIG = Object.freeze({
   REDEEM_ID_COUNTER_PROPERTY: "REDEEM_ID_COUNTERS",
   REDEEM_REPLACED_PROPERTY: "REDEEM_REPLACED_IDS",
   TELEGRAM_MESSAGE_MAX_CHARS: 3800,
+  // Telegram refuses bursts (about 20 messages a minute into one group), so messages go one
+  // at a time and a refused one is retried after the wait Telegram asks for.
+  TELEGRAM_SEND_GAP_MS: 1000,
+  TELEGRAM_MAX_ATTEMPTS: 5,
+  // Most time one Generate may spend waiting on Telegram, to stay inside Apps Script's 6 minutes.
+  TELEGRAM_RETRY_BUDGET_MS: 150000,
   ID_COLOR_RESET: "#FF0000",
   ID_COLOR_GENERATED: "#000000",
   QR_COLUMN: 1,
