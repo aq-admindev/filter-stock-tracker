@@ -127,15 +127,8 @@ function planHeldFilterUse_(syncTable, redeemRows) {
     });
     row.__onHandItems = onHand;
     row.__warehouseItems = needed.filter(function (need) { return need.qty > 0; });
-    const noteParts = [];
-    if (onHand.length) {
-      noteParts.push("Used on hand: " + formatFilterItemsText_(onHand)
-        + (receivedFrom.length ? " (from " + receivedFrom.join(", ") + ")" : ""));
-    }
-    if (row.__warehouseItems.length) {
-      noteParts.push("Claim from warehouse: " + formatFilterItemsText_(row.__warehouseItems));
-    }
-    row.__generateNote = noteParts.join("; ");
+    row.__receivedFrom = receivedFrom;
+    row.__generateNote = buildGenerateNote_(onHand, row.__warehouseItems, receivedFrom);
   });
 
   statesByRow.forEach(function (states, rowNumber) {
@@ -204,6 +197,22 @@ function planHeldFilterUse_(syncTable, redeemRows) {
   });
 
   return plan;
+}
+
+// "Used on hand: … (from …); Claim from warehouse: …" for the Service Sync Generate Note.
+function buildGenerateNote_(onHandItems, warehouseItems, receivedFrom) {
+  const onHand = combineFilterItems_(onHandItems || []);
+  const warehouse = combineFilterItems_(warehouseItems || []);
+  const from = receivedFrom || [];
+  const noteParts = [];
+  if (onHand.length) {
+    noteParts.push("Used on hand: " + formatFilterItemsText_(onHand)
+      + (from.length ? " (from " + from.join(", ") + ")" : ""));
+  }
+  if (warehouse.length) {
+    noteParts.push("Claim from warehouse: " + formatFilterItemsText_(warehouse));
+  }
+  return noteParts.join("; ");
 }
 
 function applyHeldFilterUse_(syncSheet, plan) {

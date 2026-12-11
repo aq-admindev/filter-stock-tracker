@@ -69,14 +69,29 @@ function mergeIdenticalRows_(rows, timeZone) {
       clone.__dupKey = key;
       clone.__dupSourceIds = [];
       clone.__modelQty = 1;
+      // Own copies, so merging never changes the original schedule rows.
+      clone.__filters = (row.__filters || []).slice();
+      clone.__warehouseItems = (row.__warehouseItems || []).slice();
+      clone.__onHandItems = (row.__onHandItems || []).slice();
+      clone.__receivedFrom = (row.__receivedFrom || []).slice();
       merged.push(clone);
     } else {
       existing.__dupSourceIds.push(displayValue_(row.ID));
       existing.__modelQty += 1;
       (row.__filters || []).forEach(function (item) { existing.__filters.push(item); });
       (row.__warehouseItems || []).forEach(function (item) { existing.__warehouseItems.push(item); });
+      (row.__onHandItems || []).forEach(function (item) { existing.__onHandItems.push(item); });
+      (row.__receivedFrom || []).forEach(function (name) {
+        if (existing.__receivedFrom.indexOf(name) === -1) existing.__receivedFrom.push(name);
+      });
     }
   });
-  merged.forEach(function (m) { delete m.__dupKey; });
+  merged.forEach(function (m) {
+    delete m.__dupKey;
+    // The note of a combined row covers every merged row, not just the first one.
+    if (m.__dupSourceIds.length && m.__generateNote !== undefined) {
+      m.__generateNote = buildGenerateNote_(m.__onHandItems, m.__warehouseItems, m.__receivedFrom);
+    }
+  });
   return merged;
 }
