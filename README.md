@@ -182,7 +182,7 @@ cycle skip rather than overlap the next one.
 
 ## Menus
 
-Two menu buttons, built by `onOpen` (`redeem/Redeem.js`).
+Three menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 
 **Redeem Filter List**
 
@@ -199,6 +199,27 @@ Two menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 | Run System Cycle | Runs one full cycle by hand. |
 | Refresh Service Log Candidates | Rebuilds the service AppSheet lookup tab immediately. |
 | Refresh Return Candidates | Rebuilds the pending-returns lookup tab immediately. |
+
+**Backup** (`backup/ScheduleBackup.js`)
+
+| Item | Does |
+|---|---|
+| Back Up Service Schedule Now | Copies the whole `Service Schedule` sheet to a **new spreadsheet** in Google Drive. |
+| Turn On Monthly Auto Backup | Daily trigger (about 22:00) that backs up on the **last day of every month**. |
+| Turn Off Monthly Auto Backup | Removes that trigger. Existing backups stay in Drive. |
+
+Backups go to the Drive folder `Service Schedule Backups` (`[DEV] …` in DEV) of the person who runs
+them. Each one is a new spreadsheet with one tab named after the month:
+
+| | File | Tab |
+|---|---|---|
+| Monthly auto | `Service Schedule Backup - December 2026` | `December 2026` |
+| Manual | `Service Schedule Backup - December 2026 (manual 14-12 15:30)` | `December 2026` |
+
+Formatting is kept; formulas are saved as the values they showed. If a month-end backup is missed
+(error, maintenance mode) it is made up in the first 5 days of the next month. A failed auto backup
+throws, so Google emails the trigger owner. To save into a different folder, put its id in the
+`SCHEDULE_BACKUP_FOLDER_ID` Script Property.
 
 ---
 
@@ -226,7 +247,8 @@ No credentials are in the code. Set these in **Project Settings → Script Prope
 
 **The script sets and maintains** (don't edit): `TELEGRAM_SENT_KEYS`,
 `TELEGRAM_REDEEM_FILE_SENT_DATES`, `TELEGRAM_PROVINCE_FILE_SENT_KEYS`, `REDEEM_ID_COUNTERS`, `REDEEM_REPLACED_IDS`,
-`SERVICE_SYNC_TARGET_SPREADSHEET_ID`, `RETURN_FORM_TRIGGER_VERSION`, `RETURN_NOTIFY_LAST_ROW`.
+`SERVICE_SYNC_TARGET_SPREADSHEET_ID`, `RETURN_FORM_TRIGGER_VERSION`, `RETURN_NOTIFY_LAST_ROW`,
+`SCHEDULE_BACKUP_FOLDER_ID`, `SCHEDULE_BACKUP_LAST_AUTO_MONTH`.
 
 The full list of names (never values) is in `environments/properties.schema.json`. Run
 `checkEnvironment()` from the Apps Script editor to see which are missing; it never prints values.
@@ -254,6 +276,7 @@ to the wrong place.
 | `sync/ServiceLogCandidates.js` | The service AppSheet lookup tab |
 | `sync/ReturnCandidates.js` | The pending-returns AppSheet lookup tab |
 | `redeem/ResetRedeem.js` | Undoing a day's generation so it can be regenerated |
+| `backup/ScheduleBackup.js` | Manual and month-end backups of Service Schedule to Drive |
 | `schedule/ScheduleIds.js` | `SS-` ids and the `Error` column on Service Schedule |
 | `telegram/Telegram.js` | Messages, Excel export, delivery |
 | `province/SendToProvince.js` | Province requests |

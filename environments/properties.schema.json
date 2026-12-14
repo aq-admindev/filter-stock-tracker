@@ -264,6 +264,18 @@
       "kind": "state",
       "required": false,
       "description": "Last Return Form row sent to Telegram. Delete to restart from the current last row"
+    },
+    {
+      "name": "SCHEDULE_BACKUP_FOLDER_ID",
+      "kind": "state",
+      "required": false,
+      "description": "Drive folder for Service Schedule backups. Created on first backup; set it to another folder's id to save there"
+    },
+    {
+      "name": "SCHEDULE_BACKUP_LAST_AUTO_MONTH",
+      "kind": "state",
+      "required": false,
+      "description": "Last month (yyyy-MM) the month-end auto backup was made"
     }
   ]
 }
