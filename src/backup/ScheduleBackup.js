@@ -213,22 +213,43 @@ function freezeFormulasAsValues_(source, copy) {
   }
 }
 
-// The Drive folder for backups. Created on first use in the running user's My Drive; its id is
-// kept in SCHEDULE_BACKUP_FOLDER_ID. Put another folder's id there to save backups elsewhere.
+// The Drive folder for backups, from SCHEDULE_BACKUP_FOLDER_ID (a folder id or a full Drive
+// folder link). When the property is empty, a "Service Schedule Backups" folder is found or
+// created in the running user's My Drive and its id is saved there.
+// When the property is set but the folder cannot be opened, the backup stops with an error:
+// silently saving somewhere else would hide the backups from the people expecting them.
 function getScheduleBackupFolder_() {
   const properties = PropertiesService.getScriptProperties();
-  const savedId = String(properties.getProperty(SCHEDULE_BACKUP_CONFIG.FOLDER_ID_PROPERTY) || "").trim();
-  if (savedId) {
+  const property = SCHEDULE_BACKUP_CONFIG.FOLDER_ID_PROPERTY;
+  const rawValue = String(properties.getProperty(property) || "").trim();
+  if (rawValue) {
+    const folderId = parseDriveFolderId_(rawValue);
+    let folder;
     try {
-      const saved = DriveApp.getFolderById(savedId);
-      if (!saved.isTrashed()) return saved;
+      folder = DriveApp.getFolderById(folderId);
+      folder.getName();
     } catch (error) {
-      Logger.log("Backup folder " + savedId + " is not reachable, creating a new one: " + error.message);
+      throw new Error("Cannot open the backup folder in Script Property " + property + " (\"" + folderId + "\").\n"
+        + "Check that the id or link is right and that the account running the backup has "
+        + "Editor access to the folder. Nothing was saved.");
     }
+    if (folder.isTrashed()) {
+      throw new Error("The backup folder in Script Property " + property + " is in the trash. "
+        + "Restore it, or put another folder there. Nothing was saved.");
+    }
+    return folder;
   }
   const name = (getEnv_().isDev ? "[DEV] " : "") + SCHEDULE_BACKUP_CONFIG.FOLDER_NAME;
   const existing = DriveApp.getRootFolder().getFoldersByName(name);
   const folder = existing.hasNext() ? existing.next() : DriveApp.createFolder(name);
-  properties.setProperty(SCHEDULE_BACKUP_CONFIG.FOLDER_ID_PROPERTY, folder.getId());
+  properties.setProperty(property, folder.getId());
   return folder;
+}
+
+// Accepts "1AbC…" or "https://drive.google.com/drive/folders/1AbC…?usp=sharing"
+// (also ".../drive/u/0/folders/…" and "...open?id=…").
+function parseDriveFolderId_(value) {
+  const text = String(value || "").trim();
+  const match = text.match(/\/folders\/([A-Za-z0-9_-]+)/) || text.match(/[?&]id=([A-Za-z0-9_-]+)/);
+  return match ? match[1] : text;
 }
