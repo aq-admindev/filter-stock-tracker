@@ -208,8 +208,9 @@ Three menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 | Turn On Monthly Auto Backup | Daily trigger (about 22:00) that backs up on the **last day of every month**. |
 | Turn Off Monthly Auto Backup | Removes that trigger. Existing backups stay in Drive. |
 
-Backups go to the Drive folder `Service Schedule Backups` (`[DEV] …` in DEV) of the person who runs
-them. Each one is a new spreadsheet with one tab named after the month:
+Backups go to the Drive folder set in `SCHEDULE_BACKUP_CONFIG.FOLDER_ID` (`config/Config.js`), the same
+folder for DEV and PROD; DEV files start with `[DEV]`. The account running the backup needs Editor access
+to it. If the folder can't be opened the backup stops with an error rather than saving elsewhere. Each one is a new spreadsheet with one tab named after the month:
 
 | | File | Tab |
 |---|---|---|
@@ -218,8 +219,9 @@ them. Each one is a new spreadsheet with one tab named after the month:
 
 Formatting is kept; formulas are saved as the values they showed. If a month-end backup is missed
 (error, maintenance mode) it is made up in the first 5 days of the next month. A failed auto backup
-throws, so Google emails the trigger owner. To save into a different folder, put its id in the
-`SCHEDULE_BACKUP_FOLDER_ID` Script Property.
+throws, so Google emails the trigger owner. With `FOLDER_ID` left `""`, the
+`SCHEDULE_BACKUP_FOLDER_ID` Script Property is used, and failing that a `Service Schedule Backups`
+folder in the runner's My Drive.
 
 ---
 

@@ -169,6 +169,10 @@ const RETURN_NOTIFY_CONFIG = Object.freeze({
 // Copies of the whole Service Schedule sheet into Google Drive (see backup/ScheduleBackup.js).
 // Each backup is a new spreadsheet in FOLDER_NAME with one tab named "<Month> <Year>".
 const SCHEDULE_BACKUP_CONFIG = Object.freeze({
+  // Drive folder that receives every backup (DEV and PROD alike). Id from the folder link
+  // https://drive.google.com/drive/folders/<ID>. The account running the backup needs Editor access.
+  // Leave "" to use the SCHEDULE_BACKUP_FOLDER_ID Script Property or an auto-created folder instead.
+  FOLDER_ID: "1jiR8gpSAzKWxmc3oLIq3_kyYBkWAki-u",
   FOLDER_NAME: "Service Schedule Backups",
   FOLDER_ID_PROPERTY: "SCHEDULE_BACKUP_FOLDER_ID",
   LAST_AUTO_MONTH_PROPERTY: "SCHEDULE_BACKUP_LAST_AUTO_MONTH",

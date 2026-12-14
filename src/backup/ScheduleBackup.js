@@ -213,15 +213,18 @@ function freezeFormulasAsValues_(source, copy) {
   }
 }
 
-// The Drive folder for backups, from SCHEDULE_BACKUP_FOLDER_ID (a folder id or a full Drive
-// folder link). When the property is empty, a "Service Schedule Backups" folder is found or
-// created in the running user's My Drive and its id is saved there.
-// When the property is set but the folder cannot be opened, the backup stops with an error:
+// The Drive folder for backups. In order:
+//  1. SCHEDULE_BACKUP_CONFIG.FOLDER_ID in config/Config.js (an id or a full folder link)
+//  2. the SCHEDULE_BACKUP_FOLDER_ID Script Property (an id or a full folder link)
+//  3. a "Service Schedule Backups" folder found or created in the running user's My Drive
+// When 1 or 2 is set but the folder cannot be opened, the backup stops with an error:
 // silently saving somewhere else would hide the backups from the people expecting them.
 function getScheduleBackupFolder_() {
   const properties = PropertiesService.getScriptProperties();
   const property = SCHEDULE_BACKUP_CONFIG.FOLDER_ID_PROPERTY;
-  const rawValue = String(properties.getProperty(property) || "").trim();
+  const configured = String(SCHEDULE_BACKUP_CONFIG.FOLDER_ID || "").trim();
+  const source = configured ? "SCHEDULE_BACKUP_CONFIG.FOLDER_ID in config/Config.js" : "Script Property " + property;
+  const rawValue = configured || String(properties.getProperty(property) || "").trim();
   if (rawValue) {
     const folderId = parseDriveFolderId_(rawValue);
     let folder;
@@ -229,12 +232,12 @@ function getScheduleBackupFolder_() {
       folder = DriveApp.getFolderById(folderId);
       folder.getName();
     } catch (error) {
-      throw new Error("Cannot open the backup folder in Script Property " + property + " (\"" + folderId + "\").\n"
+      throw new Error("Cannot open the backup folder in " + source + " (\"" + folderId + "\").\n"
         + "Check that the id or link is right and that the account running the backup has "
         + "Editor access to the folder. Nothing was saved.");
     }
     if (folder.isTrashed()) {
-      throw new Error("The backup folder in Script Property " + property + " is in the trash. "
+      throw new Error("The backup folder in " + source + " is in the trash. "
         + "Restore it, or put another folder there. Nothing was saved.");
     }
     return folder;
