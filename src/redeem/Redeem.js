@@ -13,6 +13,7 @@ function onOpen() {
     .addItem("Refresh Service Log Candidates", "runServiceLogCandidatesNow")
     .addItem("Refresh Return Candidates", "runReturnCandidatesNow")
     .addToUi();
+  onOpenBackupMenu_(ui, prefix);
 }
 
 function sendTodaysStockRequests() {

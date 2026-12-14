@@ -93,6 +93,8 @@ The script creates and updates these itself. Leave them alone unless a fix calls
 | `REDEEM_ID_COUNTERS` | Last Redeem ID number per date | ⚠️ Redeem IDs could **repeat**. Never delete it in PROD |
 | `REDEEM_REPLACED_IDS` | Which lists replace which | QR "replaces" links are lost |
 | `RETURN_NOTIFY_LAST_ROW` | Last Return Form row sent to Telegram | Restarts from the current last row (old rows are not sent) |
+| `SCHEDULE_BACKUP_FOLDER_ID` | Drive folder for Service Schedule backups | A folder is found or created again on the next backup |
+| `SCHEDULE_BACKUP_LAST_AUTO_MONTH` | Last month the auto backup was made | Last month may be backed up again in the first 5 days of a month |
 | `RETURN_FORM_TRIGGER_VERSION` | Old trigger marker | Nothing |
 | `TELEGRAM_PROVINCE_FILE_SENT_KEYS` | Province files already sent | *(province disabled)* |
 
