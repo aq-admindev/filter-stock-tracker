@@ -209,13 +209,14 @@ Three menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 | Turn Off Monthly Auto Backup | Removes that trigger. Existing backups stay in Drive. |
 
 Backups go to the Drive folder set in `SCHEDULE_BACKUP_CONFIG.FOLDER_ID` (`config/Config.js`), the same
-folder for DEV and PROD; DEV files start with `[DEV]`. The account running the backup needs Editor access
+folder for DEV and PROD; every file name starts with `DEV - ` or `PROD - ` (from `ENV_NAME`, or
+the project's script id when that is unset). The account running the backup needs Editor access
 to it. If the folder can't be opened the backup stops with an error rather than saving elsewhere. Each one is a new spreadsheet with one tab named after the month:
 
 | | File | Tab |
 |---|---|---|
-| Monthly auto | `Service Schedule Backup - December 2026` | `December 2026` |
-| Manual | `Service Schedule Backup - December 2026 (manual 14-12 15:30)` | `December 2026` |
+| Monthly auto | `PROD - Service Schedule Backup - December 2026` | `December 2026` |
+| Manual | `PROD - Service Schedule Backup - December 2026 (manual 14-12 15:30)` | `December 2026` |
 
 Formatting is kept; formulas are saved as the values they showed. If a month-end backup is missed
 (error, maintenance mode) it is made up in the first 5 days of the next month. A failed auto backup

@@ -19,6 +19,13 @@ const ENV_PROPERTIES = Object.freeze({
 
 const ENV_NAMES = Object.freeze(["DEV", "PROD"]);
 
+// Apps Script project ids, the same as environments/<env>.clasp.json. Used to tell DEV from PROD
+// when ENV_NAME is not set (see envLabel_).
+const ENV_SCRIPT_IDS = Object.freeze({
+  DEV: "1CuWhxoazGMhsQeKdNa13rqE4Sd4_IoE-0ApSlREw6aHbSMztu_oQjICT",
+  PROD: "1E2D0Q7D33R3BHLcCSfjG6j5SSKmS-HD7wdCjOiBa4cJZcF_SrNsAz-6Y"
+});
+
 function getEnv_() {
   const properties = PropertiesService.getScriptProperties();
   const name = String(properties.getProperty(ENV_PROPERTIES.NAME) || "").trim().toUpperCase();
@@ -29,6 +36,16 @@ function getEnv_() {
     expectedSpreadsheetId: String(properties.getProperty(ENV_PROPERTIES.EXPECTED_SPREADSHEET_ID) || "").trim(),
     maintenance: String(properties.getProperty(ENV_PROPERTIES.MAINTENANCE_MODE) || "").trim().toLowerCase() === "true"
   };
+}
+
+// "DEV" or "PROD": ENV_NAME when set, otherwise worked out from this project's script id.
+// "" when neither says.
+function envLabel_() {
+  const name = getEnv_().name;
+  if (name) return name;
+  const scriptId = ScriptApp.getScriptId();
+  const match = Object.keys(ENV_SCRIPT_IDS).filter(function (key) { return ENV_SCRIPT_IDS[key] === scriptId; })[0];
+  return match || "";
 }
 
 function isMaintenanceMode_() {

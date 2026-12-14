@@ -1,10 +1,11 @@
 // Service Schedule backup to Google Drive.
 //
-// Every backup is a NEW spreadsheet in the Drive folder "Service Schedule Backups" (DEV: "[DEV] …")
+// Every backup is a NEW spreadsheet in the Drive folder set in SCHEDULE_BACKUP_CONFIG.FOLDER_ID,
 // holding one tab, a copy of the whole Service Schedule sheet, named after the month:
 //
-//   file  "Service Schedule Backup - December 2026"                     (monthly auto backup)
-//   file  "Service Schedule Backup - December 2026 (manual 14-12 15:30)" (manual backup)
+//   file  "PROD - Service Schedule Backup - December 2026"                     (monthly auto)
+//   file  "PROD - Service Schedule Backup - December 2026 (manual 14-12 15:30)" (manual)
+//   ("DEV - …" when run from the DEV project)
 //   tab   "December 2026"
 //
 // Formatting, column widths and merges are kept. Formulas are saved as the values they showed,
@@ -157,9 +158,8 @@ function describeAutoBackupState_() {
 // monthDate picks the month in the names; fileSuffix tells manual copies apart.
 function backupServiceSchedule_(monthDate, fileSuffix) {
   const source = requireSheet_(getProjectSpreadsheet_(), REDEEM_CONFIG.SERVICE_SHEET);
-  const env = getEnv_();
   const tabName = Utilities.formatDate(monthDate, REDEEM_CONFIG.TIME_ZONE, SCHEDULE_BACKUP_CONFIG.TAB_FORMAT);
-  const fileName = (env.isDev ? "[DEV] " : "") + SCHEDULE_BACKUP_CONFIG.FILE_PREFIX + tabName + (fileSuffix || "");
+  const fileName = envFilePrefix_() + SCHEDULE_BACKUP_CONFIG.FILE_PREFIX + tabName + (fileSuffix || "");
   const folder = getScheduleBackupFolder_();
 
   const backup = SpreadsheetApp.create(fileName);
@@ -242,11 +242,18 @@ function getScheduleBackupFolder_() {
     }
     return folder;
   }
-  const name = (getEnv_().isDev ? "[DEV] " : "") + SCHEDULE_BACKUP_CONFIG.FOLDER_NAME;
+  const name = envFilePrefix_() + SCHEDULE_BACKUP_CONFIG.FOLDER_NAME;
   const existing = DriveApp.getRootFolder().getFoldersByName(name);
   const folder = existing.hasNext() ? existing.next() : DriveApp.createFolder(name);
   properties.setProperty(property, folder.getId());
   return folder;
+}
+
+// "DEV - " / "PROD - " in front of every backup name, so DEV and PROD copies in a shared folder
+// can be told apart.
+function envFilePrefix_() {
+  const label = envLabel_();
+  return label ? label + " - " : "";
 }
 
 // Accepts "1AbC…" or "https://drive.google.com/drive/folders/1AbC…?usp=sharing"
