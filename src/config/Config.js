@@ -166,6 +166,25 @@ const RETURN_NOTIFY_CONFIG = Object.freeze({
   DATE_FORMAT: "dd/MM/yyyy"
 });
 
+// Copies of the whole Service Schedule sheet into Google Drive (see backup/ScheduleBackup.js).
+// Each backup is a new spreadsheet in FOLDER_NAME with one tab named "<Month> <Year>".
+const SCHEDULE_BACKUP_CONFIG = Object.freeze({
+  // Drive folder that receives every backup (DEV and PROD alike). Id from the folder link
+  // https://drive.google.com/drive/folders/<ID>. The account running the backup needs Editor access.
+  // Leave "" to use the SCHEDULE_BACKUP_FOLDER_ID Script Property or an auto-created folder instead.
+  FOLDER_ID: "1jiR8gpSAzKWxmc3oLIq3_kyYBkWAki-u",
+  FOLDER_NAME: "Service Schedule Backups",
+  FOLDER_ID_PROPERTY: "SCHEDULE_BACKUP_FOLDER_ID",
+  LAST_AUTO_MONTH_PROPERTY: "SCHEDULE_BACKUP_LAST_AUTO_MONTH",
+  FILE_PREFIX: "Service Schedule Backup - ",
+  TAB_FORMAT: "MMMM yyyy",
+  HANDLER: "runMonthlyScheduleBackup",
+  // The trigger fires once a day in this hour and backs up only on the last day of the month.
+  TRIGGER_HOUR: 22,
+  // A month-end backup that failed or was skipped is made up in the first days of the next month.
+  CATCH_UP_DAYS: 5
+});
+
 const RETURN_REQUIRED_HEADERS = Object.freeze([
   "ID", "Return Date", "Return From", "Client Name", "Return Category", "Stock Type", "Remark"
 ]);
