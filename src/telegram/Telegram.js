@@ -200,6 +200,13 @@ function telegramKey_(row, todayKey) {
 
 function getTelegramTopic_(serviceBy, properties) {
   const normalizedServiceBy = displayValue_(serviceBy).toUpperCase();
+  const matchesName = function (name) {
+    return new RegExp("(^|[^A-Z])" + name + "([^A-Z]|$)").test(normalizedServiceBy);
+  };
+  const retired = RETIRED_TECHNICIANS.filter(matchesName)[0];
+  if (retired) {
+    throw new Error(retired + ' no longer works here. Assign another technician to "' + serviceBy + '"');
+  }
   const technician = Object.keys(TELEGRAM_TOPIC_PROPERTY_BY_TECHNICIAN).find(function (name) {
     return new RegExp("(^|[^A-Z])" + name + "([^A-Z]|$)").test(normalizedServiceBy);
   });

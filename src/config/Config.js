@@ -193,6 +193,12 @@ const RETURN_CATEGORIES = Object.freeze([
   "Service", "Renewal", "FCS", "Stock", "TCS", "Special Request"
 ]);
 
+// Technicians who no longer work here. A job still assigned to one of them is refused with a
+// clear error. Needed because topics are matched by name: without this, "SREY POV" would match
+// "SREY" and land in the wrong technician's topic. They stay in SERVICE_HISTORY_TECHNICIAN_MAP
+// so their past submissions still match their old Service Sync rows.
+const RETIRED_TECHNICIANS = Object.freeze(["SREY POV", "SREYMOM", "SEANG"]);
+
 const TELEGRAM_TOPIC_PROPERTY_BY_TECHNICIAN = Object.freeze({
   "HONGLY": "TELEGRAM_TOPIC_ID_HONGLY",
   "KHEMARA": "TELEGRAM_TOPIC_ID_KHEMARA",
@@ -201,15 +207,12 @@ const TELEGRAM_TOPIC_PROPERTY_BY_TECHNICIAN = Object.freeze({
   "RADY": "TELEGRAM_TOPIC_ID_RADY",
   "SAMNANG": "TELEGRAM_TOPIC_ID_SAMNANG",
   "SENGHOUR": "TELEGRAM_TOPIC_ID_SENGHOUR",
-  "SREY POV": "TELEGRAM_TOPIC_ID_SREY_POV",
   "SREY": "TELEGRAM_TOPIC_ID_SREY",
-  "SREYMOM": "TELEGRAM_TOPIC_ID_SREYMOM",
   "THAVY": "TELEGRAM_TOPIC_ID_THAVY",
   "VATHANA": "TELEGRAM_TOPIC_ID_VATHANA",
   "YA": "TELEGRAM_TOPIC_ID_YA",
   "MINI": "TELEGRAM_TOPIC_ID_MINI",
   "KHAI": "TELEGRAM_TOPIC_ID_KHAI",
-  "SEANG": "TELEGRAM_TOPIC_ID_SEANG",
   "SOTHARITH": "TELEGRAM_TOPIC_ID_SOTHARITH",
   "SOKRAKSA": "TELEGRAM_TOPIC_ID_SOKRAKSA",
   "SOPHEAK": "TELEGRAM_TOPIC_ID_SOPHEAK",

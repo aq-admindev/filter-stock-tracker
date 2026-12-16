@@ -98,22 +98,10 @@
       "description": "Telegram topic for technician SENGHOUR"
     },
     {
-      "name": "TELEGRAM_TOPIC_ID_SREY_POV",
-      "kind": "config",
-      "required": true,
-      "description": "Telegram topic for technician SREY POV"
-    },
-    {
       "name": "TELEGRAM_TOPIC_ID_SREY",
       "kind": "config",
       "required": true,
       "description": "Telegram topic for technician SREY"
-    },
-    {
-      "name": "TELEGRAM_TOPIC_ID_SREYMOM",
-      "kind": "config",
-      "required": true,
-      "description": "Telegram topic for technician SREYMOM"
     },
     {
       "name": "TELEGRAM_TOPIC_ID_THAVY",
@@ -144,12 +132,6 @@
       "kind": "config",
       "required": true,
       "description": "Telegram topic for technician KHAI"
-    },
-    {
-      "name": "TELEGRAM_TOPIC_ID_SEANG",
-      "kind": "config",
-      "required": true,
-      "description": "Telegram topic for technician SEANG"
     },
     {
       "name": "TELEGRAM_TOPIC_ID_SOTHARITH",
