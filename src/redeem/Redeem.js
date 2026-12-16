@@ -22,6 +22,8 @@ function onOpen() {
     .addSeparator()
     .addItem("Send Last Month to Renewal", "runSendPreviousMonthNow")
     .addItem("Send All to Renewal", "runSendAllToRenewalNow")
+    .addSeparator()
+    .addItem("Copy Return Form to History", "runReturnFormHistoryNow")
     .addToUi();
   onOpenBackupMenu_(ui, prefix);
 }
