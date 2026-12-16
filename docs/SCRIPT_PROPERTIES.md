@@ -77,7 +77,7 @@ deploy, then add the new `TELEGRAM_TOPIC_ID_<NAME>` property in **both** DEV and
 | `TELEGRAM_REDEEM_FILE_TOPIC_ID` | Topic ID in the redeem file group | Redeem Excel file and its reset notices go into this topic | Sent to the group's main chat |
 | `TELEGRAM_RETURN_CHAT_ID` | Group ID (starts with `-100`) | Sends a message for every new Return Form row | Return messages are off |
 | `TELEGRAM_RETURN_TOPIC_ID` | Topic ID in that group | Return messages go into this topic | Sent to the group's main chat |
-| `DEV_RESET_ALLOWED_EMAILS` | **DEV only.** Emails, comma-separated | These people can run **Reset Sheet** (wipes DEV test data) | Nobody can run it. **Never add it in PROD** (it is refused there anyway) |
+| `RESET_SHEET_ALLOWED_EMAILS` | Emails, comma-separated | These people see and can run **Reset Sheet** (wipes the data). In PROD a full copy is saved first and they must type `RESET PROD` | Nobody can run it and the button is hidden. Keep the PROD list as short as possible. (Old DEV name `DEV_RESET_ALLOWED_EMAILS` still works) |
 | `TELEGRAM_PROVINCE_FILE_CHAT_ID` | Group ID | Province Excel files | *(province feature is currently disabled, so not needed)* |
 
 ---
@@ -132,7 +132,7 @@ The link looks like `https://t.me/c/1234567890/`**`15`**`/890`. The **middle num
 - [ ] `TELEGRAM_REDEEM_FILE_CHAT_ID` = DEV redeem file group
 - [ ] 25 × `TELEGRAM_TOPIC_ID_<NAME>` (DEV topics)
 - [ ] Optional: `TELEGRAM_REDEEM_FILE_TOPIC_ID`, `TELEGRAM_RETURN_CHAT_ID`, `TELEGRAM_RETURN_TOPIC_ID`
-- [ ] Optional: `DEV_RESET_ALLOWED_EMAILS` = emails allowed to use **Reset Sheet**
+- [ ] Optional: `RESET_SHEET_ALLOWED_EMAILS` = emails allowed to use **Reset Sheet**
 - [ ] Run `checkEnvironment` → `Environment: DEV`, `Spreadsheet guard: OK`, `All required properties are set.`
 
 **PROD project**
@@ -162,14 +162,21 @@ Easy to miss. Go through this list every time you touch PROD Script Properties.
 - [ ] If return messages are wanted in PROD: `TELEGRAM_RETURN_CHAT_ID` (+ `TELEGRAM_RETURN_TOPIC_ID`).
       `checkEnvironment` does **not** report missing optional properties.
 
+**Reset Sheet in PROD** (wipes LIVE data)
+- [ ] `RESET_SHEET_ALLOWED_EMAILS` lists only the people who may wipe PROD. Leave it unset to turn
+      Reset Sheet off completely (button hidden, refused).
+- [ ] `EXPECTED_SPREADSHEET_ID` must be set, or Reset Sheet refuses in PROD.
+- [ ] The backup Drive folder (`SCHEDULE_BACKUP_CONFIG.FOLDER_ID`) must be reachable by those people:
+      Reset Sheet saves a full copy there first and stops if it cannot.
+- [ ] After a PROD reset, Redeem IDs restart at `-0001` for each date. Tell the warehouse / scan system.
+
 **Must NOT be set in PROD**
-- [ ] No `DEV_RESET_ALLOWED_EMAILS` (DEV only).
 - [ ] No `MAINTENANCE_MODE` left at `true` after a release (the 1-minute cycle stays paused).
 
 **Never delete or copy in PROD** (section 6)
 - [ ] Do not delete `TELEGRAM_SENT_KEYS`, `TELEGRAM_REDEEM_FILE_SENT_DATES`, `REDEEM_ID_COUNTERS`,
-      `REDEEM_REPLACED_IDS` or `RETURN_NOTIFY_LAST_ROW`. **Reset Sheet** deletes them in DEV only; in
-      PROD that would resend messages and repeat Redeem IDs.
+      `REDEEM_REPLACED_IDS` or `RETURN_NOTIFY_LAST_ROW` by hand: messages could be resent and Redeem
+      IDs repeat. Only **Reset Sheet** deletes them, together with the data they point at.
 - [ ] Never copy any property from DEV to PROD.
 
 **Not a property, but set up once from the PROD Apps Script editor**
@@ -181,6 +188,6 @@ Easy to miss. Go through this list every time you touch PROD Script Properties.
 
 **Check**
 - [ ] Run `checkEnvironment` → `Environment: PROD`, `Spreadsheet guard: OK`, `All required properties are set.`
-- [ ] Reload PROD: menus have **no** `[DEV]` and **no** Reset Sheet item.
+- [ ] Reload PROD: menus have **no** `[DEV]`. Reset Sheet shows only if `RESET_SHEET_ALLOWED_EMAILS` is set.
 
 The machine-readable list of names is `environments/properties.schema.json`.

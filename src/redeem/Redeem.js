@@ -7,9 +7,9 @@ function onOpen() {
     .addItem("Generate Tomorrow's Redeem List", "sendTomorrowsStockRequests")
     .addSeparator()
     .addItem("Reset Changed Rows", "resetChangedRows");
-  // DEV only, and only for emails in DEV_RESET_ALLOWED_EMAILS. resetDevGoogleSheet checks both again.
-  if (shouldShowDevResetMenu_()) {
-    redeemMenu.addSeparator().addItem("Reset Sheet", "resetDevGoogleSheet");
+  // Only for emails in RESET_SHEET_ALLOWED_EMAILS. resetSheet checks everything again on click.
+  if (shouldShowResetSheetMenu_()) {
+    redeemMenu.addSeparator().addItem("Reset Sheet", "resetSheet");
   }
   redeemMenu.addToUi();
   ui.createMenu(prefix + "Refresh")

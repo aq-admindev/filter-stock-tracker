@@ -191,7 +191,7 @@ Three menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 | Generate Today's Redeem List | Builds and sends today's lists. |
 | Generate Tomorrow's Redeem List | Same, for tomorrow. |
 | Reset Changed Rows | Finds rows edited since they were generated and undoes them so they can be sent again. Confirms first. |
-| Reset Sheet | **DEV only** (`dev/ResetDevSheet.js`; not shown and refused in PROD). Empties the data rows of `Service Schedule`, `Service Sync`, `Service Log` and `Return Form` (headers, formatting, drop-downs and formulas kept), the `Redeem Filter List`, and deletes `TELEGRAM_SENT_KEYS`, `TELEGRAM_REDEEM_FILE_SENT_DATES`, `REDEEM_ID_COUNTERS`, `REDEEM_REPLACED_IDS`, `RETURN_NOTIFY_LAST_ROW`. You must type `RESET`. Only emails listed (comma-separated) in the DEV Script Property `DEV_RESET_ALLOWED_EMAILS` can run it; unset = nobody. The item is hidden from a known email not on the list, but may still show when Google gives no email on open; clicking it then refuses. |
+| Reset Sheet | DEV and PROD (`reset/ResetSheet.js`). Empties the data rows of `Service Schedule`, `Service Sync`, `Service Log` and `Return Form` (headers, formatting, drop-downs and formulas kept), the `Redeem Filter List`, and deletes `TELEGRAM_SENT_KEYS`, `TELEGRAM_REDEEM_FILE_SENT_DATES`, `REDEEM_ID_COUNTERS`, `REDEEM_REPLACED_IDS`, `RETURN_NOTIFY_LAST_ROW`. Only emails in the Script Property `RESET_SHEET_ALLOWED_EMAILS` (comma-separated; unset = nobody, button hidden). DEV: type `RESET`. PROD: needs `EXPECTED_SPREADSHEET_ID`, type `RESET PROD`, and a full copy of the spreadsheet is saved to the backup folder first (no copy = nothing cleared). |
 
 **Refresh**
 
