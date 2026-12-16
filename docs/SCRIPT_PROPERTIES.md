@@ -34,7 +34,7 @@ look at the log). It lists any missing property **names** and never shows values
 | `TELEGRAM_CHAT_ID` | Group ID (starts with `-100`) | Technician group, which holds one topic per technician |
 | `TELEGRAM_REDEEM_FILE_CHAT_ID` | Group ID (starts with `-100`) | Redeem Excel files for the warehouse |
 
-## 4. Technician topics (required: all 25)
+## 4. Technician topics (required: all 22)
 
 Each is the **topic ID** inside the technician group (`TELEGRAM_CHAT_ID`). If one is missing, generating a
 list stops with an error instead of sending to the wrong place.
@@ -49,11 +49,8 @@ list stops with an error instead of sending to the wrong place.
 | RADY | `TELEGRAM_TOPIC_ID_RADY` |
 | REACH | `TELEGRAM_TOPIC_ID_REACH` |
 | SAMNANG | `TELEGRAM_TOPIC_ID_SAMNANG` |
-| SEANG | `TELEGRAM_TOPIC_ID_SEANG` |
 | SENGHOUR | `TELEGRAM_TOPIC_ID_SENGHOUR` |
 | SREY | `TELEGRAM_TOPIC_ID_SREY` |
-| SREY POV | `TELEGRAM_TOPIC_ID_SREY_POV` |
-| SREYMOM | `TELEGRAM_TOPIC_ID_SREYMOM` |
 | THAVY | `TELEGRAM_TOPIC_ID_THAVY` |
 | VATHANA | `TELEGRAM_TOPIC_ID_VATHANA` |
 | YA | `TELEGRAM_TOPIC_ID_YA` |
@@ -66,6 +63,8 @@ list stops with an error instead of sending to the wrong place.
 | SEAVSA EK | `TELEGRAM_TOPIC_ID_SEAVSA_EK` |
 | CHANARIACH | `TELEGRAM_TOPIC_ID_CHANARIACH` |
 | KIMHAP | `TELEGRAM_TOPIC_ID_KIMHAP` |
+
+*Retired (no topic needed, jobs for them are refused):* SEANG, SREY POV, SREYMOM. To retire someone, move them to `RETIRED_TECHNICIANS` in `src/config/Config.js`.
 
 *Adding a technician:* add them to `TELEGRAM_TOPIC_PROPERTY_BY_TECHNICIAN` in `src/config/Config.js`,
 deploy, then add the new `TELEGRAM_TOPIC_ID_<NAME>` property in **both** DEV and PROD.
@@ -130,7 +129,7 @@ The link looks like `https://t.me/c/1234567890/`**`15`**`/890`. The **middle num
 - [ ] `TELEGRAM_BOT_TOKEN` = **DEV** bot token
 - [ ] `TELEGRAM_CHAT_ID` = DEV technician group
 - [ ] `TELEGRAM_REDEEM_FILE_CHAT_ID` = DEV redeem file group
-- [ ] 25 × `TELEGRAM_TOPIC_ID_<NAME>` (DEV topics)
+- [ ] 22 × `TELEGRAM_TOPIC_ID_<NAME>` (DEV topics)
 - [ ] Optional: `TELEGRAM_REDEEM_FILE_TOPIC_ID`, `TELEGRAM_RETURN_CHAT_ID`, `TELEGRAM_RETURN_TOPIC_ID`
 - [ ] Optional: `RESET_SHEET_ALLOWED_EMAILS` = emails allowed to use **Reset Sheet**
 - [ ] Run `checkEnvironment` → `Environment: DEV`, `Spreadsheet guard: OK`, `All required properties are set.`
@@ -141,7 +140,7 @@ The link looks like `https://t.me/c/1234567890/`**`15`**`/890`. The **middle num
 - [ ] `TELEGRAM_BOT_TOKEN` = **PROD** bot token
 - [ ] `TELEGRAM_CHAT_ID` = PROD technician group
 - [ ] `TELEGRAM_REDEEM_FILE_CHAT_ID` = PROD redeem file group
-- [ ] 25 × `TELEGRAM_TOPIC_ID_<NAME>` (PROD topics)
+- [ ] 22 × `TELEGRAM_TOPIC_ID_<NAME>` (PROD topics)
 - [ ] Optional: `TELEGRAM_REDEEM_FILE_TOPIC_ID`, `TELEGRAM_RETURN_CHAT_ID`, `TELEGRAM_RETURN_TOPIC_ID`
 - [ ] Run `checkEnvironment` → `Environment: PROD`, `Spreadsheet guard: OK`, `All required properties are set.`
 
@@ -157,7 +156,7 @@ Easy to miss. Go through this list every time you touch PROD Script Properties.
 - [ ] `EXPECTED_SPREADSHEET_ID` is set to the **PROD** spreadsheet ID. It is easy to forget (DEV ran
       without it for a while). If it is missing, `checkEnvironment` says `Spreadsheet guard: NOT ACTIVE`.
       Copy the ID from the PROD spreadsheet's own URL, never from DEV.
-- [ ] `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_REDEEM_FILE_CHAT_ID` and all 25 topic IDs are
+- [ ] `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_REDEEM_FILE_CHAT_ID` and all 22 topic IDs are
       the **PROD** ones. A DEV value here sends real lists to the test group, or test lists to technicians.
 - [ ] If return messages are wanted in PROD: `TELEGRAM_RETURN_CHAT_ID` (+ `TELEGRAM_RETURN_TOPIC_ID`).
       `checkEnvironment` does **not** report missing optional properties.
