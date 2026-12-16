@@ -321,3 +321,27 @@ const SERVICE_LOG_CONFIG = Object.freeze({
   COPY_TRIGGER_HOUR: 23,
   COPY_TRIGGER_MINUTE: 44
 });
+
+// DEV-only "Reset Sheet" (see dev/ResetDevSheet.js): empties the test data so the whole
+// flow can be tested again from a clean start. Refuses to run anywhere but the DEV project
+// on the DEV spreadsheet. Header rows, formatting, drop-downs and formulas are kept.
+const DEV_RESET_CONFIG = Object.freeze({
+  CONFIRM_WORD: "RESET",
+  // Script Property: comma-separated emails allowed to see and run the reset. Unset = nobody.
+  ALLOWED_EMAILS_PROPERTY: "DEV_RESET_ALLOWED_EMAILS",
+  // Sheets whose data rows are emptied, and the first data row of each.
+  SHEETS: Object.freeze([
+    Object.freeze({ name: REDEEM_CONFIG.SERVICE_SHEET, firstDataRow: REDEEM_CONFIG.SERVICE_DATA_START_ROW }),
+    Object.freeze({ name: SERVICE_SYNC_CONFIG.SHEET_NAME, firstDataRow: SERVICE_SYNC_CONFIG.DATA_START_ROW }),
+    Object.freeze({ name: SERVICE_SYNC_CONFIG.HISTORY_SHEET_NAME, firstDataRow: SERVICE_SYNC_CONFIG.HISTORY_DATA_START_ROW }),
+    Object.freeze({ name: MAIN_STOCK_CONFIG.RETURN_SHEET, firstDataRow: MAIN_STOCK_CONFIG.RETURN_DATA_START_ROW })
+  ]),
+  // Script-maintained memory that points at the rows above. The script recreates each on next use.
+  PROPERTIES: Object.freeze([
+    REDEEM_CONFIG.TELEGRAM_SENT_PROPERTY,
+    REDEEM_CONFIG.TELEGRAM_FILE_SENT_PROPERTY,
+    REDEEM_CONFIG.REDEEM_ID_COUNTER_PROPERTY,
+    REDEEM_CONFIG.REDEEM_REPLACED_PROPERTY,
+    RETURN_NOTIFY_CONFIG.LAST_ROW_PROPERTY
+  ])
+});
