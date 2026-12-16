@@ -218,12 +218,12 @@ function removeCopyServiceLogTrigger() {
 // =============================================================
 // ===== Which spreadsheet to write to (per environment)
 // =============================================================
-// SERVICE_LOG_CONFIG.TARGET.ID and .CONFIRM.ID hold one id per environment
+// SERVICE_LOG_CONFIG.CONFIRM.ID holds one id per environment
 // ({ DEV: test spreadsheet, PROD: real one }), so DEV test rows never reach
 // the real sheets. envLabel_() and assertEnvironment_() are in config/Env.js.
 
 // The spreadsheet id for this project's environment. Throws when none is set.
-//   ids  : SERVICE_LOG_CONFIG.TARGET.ID or SERVICE_LOG_CONFIG.CONFIRM.ID
+//   ids  : SERVICE_LOG_CONFIG.CONFIRM.ID
 //   what : sheet name, for the error message
 function serviceLogSpreadsheetId_(ids, what) {
   const env = envLabel_();

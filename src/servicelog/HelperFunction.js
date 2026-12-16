@@ -108,8 +108,7 @@ function getExistingServiceIdsInTarget(
 }
 
 /**
- * Copy Service Log (this Tracker) -> Service Log History (SERVICE_LOG_CONFIG.TARGET.ID:
- * DEV -> test spreadsheet, PROD -> real one).
+ * Copy Service Log -> Service Log History. Both tabs are in THIS Tracker spreadsheet.
  * (The name says "move" from the old project; it only copies now.)
  *
  *   sourceSheetName  : "Service Log"
@@ -150,9 +149,7 @@ function moveRecordByDate(
     const sourceIds = new Set();
 
     // Target sheet (in the Service Log History spreadsheet)
-    const targetSS = SpreadsheetApp.openById(
-      serviceLogSpreadsheetId_(SERVICE_LOG_CONFIG.TARGET.ID, "Service Log History")
-    );
+    const targetSS = ss; // Service Log History is a tab in this Tracker
     const targetSheetRng = targetSS.getRange(targetRangeStart);
     const newData = targetSS.getSheetByName(targetSheetRng.getSheet().getName());
 

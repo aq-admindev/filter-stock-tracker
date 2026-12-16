@@ -31,7 +31,6 @@ function runMoveRecordToHistoryNow() {
 /** Trigger: copy all records to Service Log History — 1st of the month ~01:30 (install once, from the editor) */
 function installMoveAllRecordHistoryTrigger() {
   requireServiceLogEnv_();
-  serviceLogSpreadsheetId_(SERVICE_LOG_CONFIG.TARGET.ID, "Service Log History"); // stop if none set
   try {
     // Remove existing trigger for moveAllRecordHistory (no duplicates)
     ScriptApp.getProjectTriggers().forEach((trigger) => {
