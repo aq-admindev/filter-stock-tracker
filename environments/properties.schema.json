@@ -266,10 +266,10 @@
       "description": "Last Return Form row sent to Telegram. Delete to restart from the current last row"
     },
     {
-      "name": "DEV_RESET_ALLOWED_EMAILS",
+      "name": "RESET_SHEET_ALLOWED_EMAILS",
       "kind": "config",
       "required": false,
-      "description": "DEV only. Comma-separated emails allowed to see and run Reset Sheet (DEV menu). Unset = nobody"
+      "description": "Comma-separated emails allowed to see and run Reset Sheet (DEV and PROD). Unset = nobody. Old name DEV_RESET_ALLOWED_EMAILS is still read"
     },
     {
       "name": "SCHEDULE_BACKUP_FOLDER_ID",

@@ -322,13 +322,17 @@ const SERVICE_LOG_CONFIG = Object.freeze({
   COPY_TRIGGER_MINUTE: 44
 });
 
-// DEV-only "Reset Sheet" (see dev/ResetDevSheet.js): empties the test data so the whole
-// flow can be tested again from a clean start. Refuses to run anywhere but the DEV project
-// on the DEV spreadsheet. Header rows, formatting, drop-downs and formulas are kept.
-const DEV_RESET_CONFIG = Object.freeze({
-  CONFIRM_WORD: "RESET",
-  // Script Property: comma-separated emails allowed to see and run the reset. Unset = nobody.
-  ALLOWED_EMAILS_PROPERTY: "DEV_RESET_ALLOWED_EMAILS",
+// "Reset Sheet" (see reset/ResetSheet.js): empties the data so the whole flow starts clean.
+// DEV and PROD. Only emails in ALLOWED_EMAILS_PROPERTY can run it; PROD also needs the stronger
+// confirm word and a full spreadsheet copy is saved to the backup folder first.
+// Header rows, formatting, drop-downs and formulas are kept.
+const RESET_SHEET_CONFIG = Object.freeze({
+  CONFIRM_WORD: Object.freeze({ DEV: "RESET", PROD: "RESET PROD" }),
+  // Script Property: comma-separated emails allowed to run the reset. Unset = nobody.
+  ALLOWED_EMAILS_PROPERTY: "RESET_SHEET_ALLOWED_EMAILS",
+  // Old DEV-only name, still read so DEV keeps working until it is renamed.
+  LEGACY_ALLOWED_EMAILS_PROPERTY: "DEV_RESET_ALLOWED_EMAILS",
+  BACKUP_FILE_PREFIX: "Before Reset Sheet - ",
   // Sheets whose data rows are emptied, and the first data row of each.
   SHEETS: Object.freeze([
     Object.freeze({ name: REDEEM_CONFIG.SERVICE_SHEET, firstDataRow: REDEEM_CONFIG.SERVICE_DATA_START_ROW }),
