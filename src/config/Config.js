@@ -323,8 +323,8 @@ const SERVICE_LOG_CONFIG = Object.freeze({
 });
 
 // "Reset Sheet" (see reset/ResetSheet.js): empties the data so the whole flow starts clean.
-// DEV and PROD. Only emails in ALLOWED_EMAILS_PROPERTY can run it; PROD also needs the stronger
-// confirm word and a full spreadsheet copy is saved to the backup folder first.
+// DEV and PROD. Only emails in ALLOWED_EMAILS_PROPERTY can run it; PROD needs the stronger
+// confirm word and saves a full spreadsheet copy to the backup folder first.
 // Header rows, formatting, drop-downs and formulas are kept.
 const RESET_SHEET_CONFIG = Object.freeze({
   CONFIRM_WORD: Object.freeze({ DEV: "RESET", PROD: "RESET PROD" }),
