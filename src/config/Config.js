@@ -269,3 +269,79 @@ const REDEEM_EXCLUDED_STATUSES = Object.freeze([
 //   "Problem",
 //   "LastUpdated"
 // ]);
+
+// Service Log copies (see servicelog/*.js). Copy only: rows stay in Service Log, because
+// sync/StatusSync.js reads it every minute. Service Log is in this Tracker (no id needed).
+//   - copyServiceLog:         Service Log -> CONFIRM (other spreadsheet), last day ~23:44
+//   - moveAllRecordToHistory: Service Log -> TARGET  (other spreadsheet), 1st ~01:30
+// Each target has one spreadsheet id PER ENVIRONMENT: DEV writes to the test spreadsheet,
+// PROD to the real one. An environment without an id refuses to copy.
+const SERVICE_LOG_CONFIG = Object.freeze({
+  SOURCE: Object.freeze({
+    SHEET: "Service Log", // records are copied from this sheet
+    CELL_RANGE: "!A1:BO" // range on SHEET; header must be row 1
+  }),
+  // "Service Log History": copied BY POSITION, so its columns must be in Service Log's order
+  TARGET: Object.freeze({
+    // Spreadsheet that holds the "Service Log History" tab
+    ID: Object.freeze({
+      DEV: "1KX7xJ0SGNx-QSU5HPVZdYKWt47ke9F944akgUsQtWm4",  // test spreadsheet
+      PROD: "1iGTNU2mcVlIj16MhbdEklHe25QmtEGfeAOruiXbkSk8"  // old Service Portal (confirm before release)
+    }),
+    SHEET: "Service Log History!A1",
+    HEADER_ROW_NUM: 1,
+    DATA_START_ROW_NUM: 2
+  }),
+  // "Confirm Service Log": copied BY HEADER NAME (missing columns are added)
+  CONFIRM: Object.freeze({
+    // Spreadsheet that holds the "Confirm Service Log" tab
+    ID: Object.freeze({
+      DEV: "1KX7xJ0SGNx-QSU5HPVZdYKWt47ke9F944akgUsQtWm4",  // test spreadsheet
+      PROD: "1scRZM9iqijYtybapdg1_0pUWUFR4g1Iu-HSLMtPwZcI"
+    }),
+    SHEET: "Confirm Service Log"
+  }),
+
+  // Headers, matched exactly by moveRecordByDate (copyServiceLog ignores case and spaces)
+  TIMESTAMP: "Timestamp",
+  SERVICENUMBER: "#Number of Service",
+  SERVICE_ID: "Service ID",
+  STATUS: "#Status",
+  DEFAULT_DATE_HEADER: "Timestamp", // rows without a date here are not copied
+
+  // Display format for the Timestamp column written to Confirm Service Log
+  TIMESTAMP_FORMAT: "dd/MM/yyyy HH:mm:ss",
+
+  // Wait for the script lock. The tracker's 1-minute cycle uses the same lock, so wait it out.
+  LOCK_TIMEOUT: 120000,
+
+  // copyServiceLog trigger: daily ~23:44, copies on the last day of the month only.
+  // Google runs it within about ±15 min, so never after midnight.
+  COPY_TRIGGER_HANDLER: "runServiceLogMonthEndCopy",
+  COPY_TRIGGER_HOUR: 23,
+  COPY_TRIGGER_MINUTE: 44
+});
+
+// DEV-only "Reset Sheet" (see dev/ResetDevSheet.js): empties the test data so the whole
+// flow can be tested again from a clean start. Refuses to run anywhere but the DEV project
+// on the DEV spreadsheet. Header rows, formatting, drop-downs and formulas are kept.
+const DEV_RESET_CONFIG = Object.freeze({
+  CONFIRM_WORD: "RESET",
+  // Script Property: comma-separated emails allowed to see and run the reset. Unset = nobody.
+  ALLOWED_EMAILS_PROPERTY: "DEV_RESET_ALLOWED_EMAILS",
+  // Sheets whose data rows are emptied, and the first data row of each.
+  SHEETS: Object.freeze([
+    Object.freeze({ name: REDEEM_CONFIG.SERVICE_SHEET, firstDataRow: REDEEM_CONFIG.SERVICE_DATA_START_ROW }),
+    Object.freeze({ name: SERVICE_SYNC_CONFIG.SHEET_NAME, firstDataRow: SERVICE_SYNC_CONFIG.DATA_START_ROW }),
+    Object.freeze({ name: SERVICE_SYNC_CONFIG.HISTORY_SHEET_NAME, firstDataRow: SERVICE_SYNC_CONFIG.HISTORY_DATA_START_ROW }),
+    Object.freeze({ name: MAIN_STOCK_CONFIG.RETURN_SHEET, firstDataRow: MAIN_STOCK_CONFIG.RETURN_DATA_START_ROW })
+  ]),
+  // Script-maintained memory that points at the rows above. The script recreates each on next use.
+  PROPERTIES: Object.freeze([
+    REDEEM_CONFIG.TELEGRAM_SENT_PROPERTY,
+    REDEEM_CONFIG.TELEGRAM_FILE_SENT_PROPERTY,
+    REDEEM_CONFIG.REDEEM_ID_COUNTER_PROPERTY,
+    REDEEM_CONFIG.REDEEM_REPLACED_PROPERTY,
+    RETURN_NOTIFY_CONFIG.LAST_ROW_PROPERTY
+  ])
+});
