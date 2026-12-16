@@ -274,7 +274,8 @@ const REDEEM_EXCLUDED_STATUSES = Object.freeze([
 // sync/StatusSync.js reads it every minute. Service Log is in this Tracker (no id needed).
 //   - copyServiceLog:         Service Log -> CONFIRM (other spreadsheet), last day ~23:44
 //   - moveAllRecordToHistory: Service Log -> TARGET  (other spreadsheet), 1st ~01:30
-// Both targets are PROD spreadsheets, so the copies run only in the PROD project.
+// Each target has one spreadsheet id PER ENVIRONMENT: DEV writes to the test spreadsheet,
+// PROD to the real one. An environment without an id refuses to copy.
 const SERVICE_LOG_CONFIG = Object.freeze({
   SOURCE: Object.freeze({
     SHEET: "Service Log", // records are copied from this sheet
@@ -282,15 +283,22 @@ const SERVICE_LOG_CONFIG = Object.freeze({
   }),
   // "Service Log History": copied BY POSITION, so its columns must be in Service Log's order
   TARGET: Object.freeze({
-    // Spreadsheet that holds "Service Log History" (old Service Portal; confirm before release)
-    ID: "1iGTNU2mcVlIj16MhbdEklHe25QmtEGfeAOruiXbkSk8",
+    // Spreadsheet that holds the "Service Log History" tab
+    ID: Object.freeze({
+      DEV: "1KX7xJ0SGNx-QSU5HPVZdYKWt47ke9F944akgUsQtWm4",  // test spreadsheet
+      PROD: "1iGTNU2mcVlIj16MhbdEklHe25QmtEGfeAOruiXbkSk8"  // old Service Portal (confirm before release)
+    }),
     SHEET: "Service Log History!A1",
     HEADER_ROW_NUM: 1,
     DATA_START_ROW_NUM: 2
   }),
   // "Confirm Service Log": copied BY HEADER NAME (missing columns are added)
   CONFIRM: Object.freeze({
-    ID: "1scRZM9iqijYtybapdg1_0pUWUFR4g1Iu-HSLMtPwZcI",
+    // Spreadsheet that holds the "Confirm Service Log" tab
+    ID: Object.freeze({
+      DEV: "1KX7xJ0SGNx-QSU5HPVZdYKWt47ke9F944akgUsQtWm4",  // test spreadsheet
+      PROD: "1scRZM9iqijYtybapdg1_0pUWUFR4g1Iu-HSLMtPwZcI"
+    }),
     SHEET: "Confirm Service Log"
   }),
 

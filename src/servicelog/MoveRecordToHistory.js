@@ -11,12 +11,27 @@ function moveAllRecordToHistory() {
 /** Use for Move all Record From Service Log To Service Log History */
 
 function moveRecordToHistory(sourceSheetName, sourceRange, targetRangeStart) {
-  moveRecordByDate(sourceSheetName, sourceRange, targetRangeStart); // source code in helper function
+  const copied = moveRecordByDate(sourceSheetName, sourceRange, targetRangeStart); // source code in helper function
   console.log("Copied records to Service Log History");
+  return copied;
 }
-/** Trigger: copy all records to Service Log History — 1st of the month ~01:30 (install once, from the PROD editor) */
+
+/** Menu button: Refresh -> "Copy Service Log to Service Log History" (redeem/Redeem.js onOpen) */
+function runMoveRecordToHistoryNow() {
+  runMenuAction_("Copy to Service Log History", function () {
+    const copied = moveRecordToHistory(
+      SERVICE_LOG_CONFIG.SOURCE.SHEET,
+      SERVICE_LOG_CONFIG.SOURCE.CELL_RANGE,
+      SERVICE_LOG_CONFIG.TARGET.SHEET
+    );
+    return "Copied " + copied + " new record(s) to Service Log History.\n"
+      + "Records already there were skipped. Service Log is unchanged.";
+  });
+}
+/** Trigger: copy all records to Service Log History — 1st of the month ~01:30 (install once, from the editor) */
 function installMoveAllRecordHistoryTrigger() {
-  requireServiceLogProd_(); // Service Log History is a PROD spreadsheet
+  requireServiceLogEnv_();
+  serviceLogSpreadsheetId_(SERVICE_LOG_CONFIG.TARGET.ID, "Service Log History"); // stop if none set
   try {
     // Remove existing trigger for moveAllRecordHistory (no duplicates)
     ScriptApp.getProjectTriggers().forEach((trigger) => {

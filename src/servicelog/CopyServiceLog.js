@@ -11,11 +11,11 @@
  *  skipped, so running it again never makes duplicates.
  *
  *  Runs on the last day of every month at ~23:44 (runServiceLogMonthEndCopy,
- *  install once with installCopyServiceLogTrigger from the PROD editor).
+ *  install once with installCopyServiceLogTrigger).
  *  copyServiceLog(true) is a preview: it counts, changes nothing.
  *
- *  Writes to another (PROD) spreadsheet, so a real copy runs only in the
- *  PROD project. A preview works anywhere.
+ *  Writes to the spreadsheet set for this environment in
+ *  SERVICE_LOG_CONFIG.CONFIRM.ID: DEV -> test spreadsheet, PROD -> real one.
  *
  *  Uses the helpers in helperFunction.js (sections A, C, D, E).
  */
@@ -24,7 +24,7 @@
 // Settings live in SERVICE_LOG_CONFIG.CONFIRM (config/Config.js).
 function confirmServiceLogTarget_() {
   return {
-    id: SERVICE_LOG_CONFIG.CONFIRM.ID,
+    id: serviceLogSpreadsheetId_(SERVICE_LOG_CONFIG.CONFIRM.ID, "Confirm Service Log"),
     sheet: SERVICE_LOG_CONFIG.CONFIRM.SHEET,
   };
 }
@@ -70,7 +70,7 @@ function copyServiceLog(dryRun) {
   }
 
   if (preview) return previewServiceLogCopy_(source, rows);
-  requireServiceLogProd_();
+  requireServiceLogEnv_();
 
   const lock = LockService.getScriptLock();
   lock.waitLock(SERVICE_LOG_CONFIG.LOCK_TIMEOUT);
@@ -184,9 +184,18 @@ function runServiceLogMonthEndCopy() {
   copyServiceLog();
 }
 
-/** Run once from the PROD editor. Safe to run again: the old trigger is removed first. */
+/** Menu button: Refresh -> "Copy Service Log to Confirm Service Log" (redeem/Redeem.js onOpen) */
+function runCopyServiceLogNow() {
+  runMenuAction_("Copy to Confirm Service Log", function () {
+    return copyServiceLog().join("\n")
+      + "\n\nRecords already there were skipped. Service Log is unchanged.";
+  });
+}
+
+/** Run once from the editor. Safe to run again: the old trigger is removed first. */
 function installCopyServiceLogTrigger() {
-  requireServiceLogProd_();
+  requireServiceLogEnv_();
+  serviceLogSpreadsheetId_(SERVICE_LOG_CONFIG.CONFIRM.ID, "Confirm Service Log");
   removeCopyServiceLogTrigger();
   ScriptApp.newTrigger(SERVICE_LOG_CONFIG.COPY_TRIGGER_HANDLER)
     .timeBased()
@@ -206,15 +215,28 @@ function removeCopyServiceLogTrigger() {
     .forEach((t) => ScriptApp.deleteTrigger(t));
 }
 
-// Confirm Service Log and Service Log History are PROD spreadsheets: never write to them
-// from DEV. Used by copyServiceLog and moveRecordByDate.
-// envLabel_() and assertEnvironment_() are in config/Env.js.
-function requireServiceLogProd_() {
-  if (envLabel_() !== "PROD") {
-    throw new Error("The Service Log copies write to PROD spreadsheets (Confirm Service Log, "
-      + "Service Log History), so they run only in the PROD project (this is "
-      + (envLabel_() || "an unknown project") + "). "
-      + "copyServiceLog(true) gives a preview that changes nothing.");
+// =============================================================
+// ===== Which spreadsheet to write to (per environment)
+// =============================================================
+// SERVICE_LOG_CONFIG.TARGET.ID and .CONFIRM.ID hold one id per environment
+// ({ DEV: test spreadsheet, PROD: real one }), so DEV test rows never reach
+// the real sheets. envLabel_() and assertEnvironment_() are in config/Env.js.
+
+// The spreadsheet id for this project's environment. Throws when none is set.
+//   ids  : SERVICE_LOG_CONFIG.TARGET.ID or SERVICE_LOG_CONFIG.CONFIRM.ID
+//   what : sheet name, for the error message
+function serviceLogSpreadsheetId_(ids, what) {
+  const env = envLabel_();
+  const id = String((ids && ids[env]) || "").trim();
+  if (!id) {
+    throw new Error("No " + what + " spreadsheet is set for " + (env || "this project")
+      + " in SERVICE_LOG_CONFIG (config/Config.js). Nothing was copied.");
   }
+  return id;
+}
+
+// Refuses when this project is pointed at the wrong Tracker spreadsheet
+// (EXPECTED_SPREADSHEET_ID), the same guard the rest of the tracker uses.
+function requireServiceLogEnv_() {
   assertEnvironment_();
 }

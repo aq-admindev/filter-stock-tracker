@@ -108,7 +108,8 @@ function getExistingServiceIdsInTarget(
 }
 
 /**
- * Copy Service Log (this Tracker) -> Service Log History (SERVICE_LOG_CONFIG.TARGET.ID).
+ * Copy Service Log (this Tracker) -> Service Log History (SERVICE_LOG_CONFIG.TARGET.ID:
+ * DEV -> test spreadsheet, PROD -> real one).
  * (The name says "move" from the old project; it only copies now.)
  *
  *   sourceSheetName  : "Service Log"
@@ -119,7 +120,6 @@ function getExistingServiceIdsInTarget(
  * Steps: read Service Log -> skip rows with no Service ID or one already in
  * History -> sort the new rows by Timestamp -> rewrite History's header row ->
  * append the new rows below the last filled row -> format the Timestamp column.
- * Writes to a PROD spreadsheet, so it refuses to run outside the PROD project.
  */
 function moveRecordByDate(
   sourceSheetName,
@@ -130,7 +130,7 @@ function moveRecordByDate(
 ) {
   console.log("Hello sent record");
   try {
-    requireServiceLogProd_();
+    requireServiceLogEnv_();
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sourceSheet = ss.getSheetByName(sourceSheetName);
     if (!sourceSheet) {
@@ -150,7 +150,9 @@ function moveRecordByDate(
     const sourceIds = new Set();
 
     // Target sheet (in the Service Log History spreadsheet)
-    const targetSS = SpreadsheetApp.openById(SERVICE_LOG_CONFIG.TARGET.ID);
+    const targetSS = SpreadsheetApp.openById(
+      serviceLogSpreadsheetId_(SERVICE_LOG_CONFIG.TARGET.ID, "Service Log History")
+    );
     const targetSheetRng = targetSS.getRange(targetRangeStart);
     const newData = targetSS.getSheetByName(targetSheetRng.getSheet().getName());
 
@@ -258,6 +260,7 @@ function moveRecordByDate(
         .setNumberFormat("dd/MM/yyyy HH:mm:ss");
     }
     console.log("Copied " + (sortedData.length - 1) + " record(s) to Service Log History. Service Log is unchanged.");
+    return sortedData.length - 1; // number of records copied (shown by the menu button)
   } catch (err) {
     Logger.log("Error in moveRecordToHistory: " + err.message);
     throw err;

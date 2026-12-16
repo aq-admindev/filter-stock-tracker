@@ -12,6 +12,9 @@ function onOpen() {
     .addItem("Run System Cycle", "runSystemCycleNow")
     .addItem("Refresh Service Log Candidates", "runServiceLogCandidatesNow")
     .addItem("Refresh Return Candidates", "runReturnCandidatesNow")
+    .addSeparator()
+    .addItem("Copy Service Log to Confirm Service Log", "runCopyServiceLogNow")
+    .addItem("Copy Service Log to Service Log History", "runMoveRecordToHistoryNow")
     .addToUi();
   onOpenBackupMenu_(ui, prefix);
 }
