@@ -2,12 +2,16 @@ function onOpen() {
   rememberActiveSpreadsheet_();
   const ui = SpreadsheetApp.getUi();
   const prefix = envMenuPrefix_();
-  ui.createMenu(prefix + "Redeem Filter List")
+  const redeemMenu = ui.createMenu(prefix + "Redeem Filter List")
     .addItem("Generate Today's Redeem List", "sendTodaysStockRequests")
     .addItem("Generate Tomorrow's Redeem List", "sendTomorrowsStockRequests")
     .addSeparator()
-    .addItem("Reset Changed Rows", "resetChangedRows")
-    .addToUi();
+    .addItem("Reset Changed Rows", "resetChangedRows");
+  // DEV only, and only for emails in DEV_RESET_ALLOWED_EMAILS. resetDevGoogleSheet checks both again.
+  if (shouldShowDevResetMenu_()) {
+    redeemMenu.addSeparator().addItem("Reset Sheet", "resetDevGoogleSheet");
+  }
+  redeemMenu.addToUi();
   ui.createMenu(prefix + "Refresh")
     .addItem("Run System Cycle", "runSystemCycleNow")
     .addItem("Refresh Service Log Candidates", "runServiceLogCandidatesNow")

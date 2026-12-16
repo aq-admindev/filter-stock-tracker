@@ -77,6 +77,7 @@ deploy, then add the new `TELEGRAM_TOPIC_ID_<NAME>` property in **both** DEV and
 | `TELEGRAM_REDEEM_FILE_TOPIC_ID` | Topic ID in the redeem file group | Redeem Excel file and its reset notices go into this topic | Sent to the group's main chat |
 | `TELEGRAM_RETURN_CHAT_ID` | Group ID (starts with `-100`) | Sends a message for every new Return Form row | Return messages are off |
 | `TELEGRAM_RETURN_TOPIC_ID` | Topic ID in that group | Return messages go into this topic | Sent to the group's main chat |
+| `DEV_RESET_ALLOWED_EMAILS` | **DEV only.** Emails, comma-separated | These people can run **Reset Sheet** (wipes DEV test data) | Nobody can run it. **Never add it in PROD** (it is refused there anyway) |
 | `TELEGRAM_PROVINCE_FILE_CHAT_ID` | Group ID | Province Excel files | *(province feature is currently disabled, so not needed)* |
 
 ---
@@ -131,6 +132,7 @@ The link looks like `https://t.me/c/1234567890/`**`15`**`/890`. The **middle num
 - [ ] `TELEGRAM_REDEEM_FILE_CHAT_ID` = DEV redeem file group
 - [ ] 25 × `TELEGRAM_TOPIC_ID_<NAME>` (DEV topics)
 - [ ] Optional: `TELEGRAM_REDEEM_FILE_TOPIC_ID`, `TELEGRAM_RETURN_CHAT_ID`, `TELEGRAM_RETURN_TOPIC_ID`
+- [ ] Optional: `DEV_RESET_ALLOWED_EMAILS` = emails allowed to use **Reset Sheet**
 - [ ] Run `checkEnvironment` → `Environment: DEV`, `Spreadsheet guard: OK`, `All required properties are set.`
 
 **PROD project**
@@ -142,5 +144,43 @@ The link looks like `https://t.me/c/1234567890/`**`15`**`/890`. The **middle num
 - [ ] 25 × `TELEGRAM_TOPIC_ID_<NAME>` (PROD topics)
 - [ ] Optional: `TELEGRAM_REDEEM_FILE_TOPIC_ID`, `TELEGRAM_RETURN_CHAT_ID`, `TELEGRAM_RETURN_TOPIC_ID`
 - [ ] Run `checkEnvironment` → `Environment: PROD`, `Spreadsheet guard: OK`, `All required properties are set.`
+
+---
+
+## ⚠️ PROD reminders (read before setting up or releasing to PROD)
+
+Easy to miss. Go through this list every time you touch PROD Script Properties.
+
+**Must be set**
+- [ ] `ENV_NAME` is exactly `PROD` (capitals, no spaces). Without it the menus and guards cannot tell
+      PROD from DEV.
+- [ ] `EXPECTED_SPREADSHEET_ID` is set to the **PROD** spreadsheet ID. It is easy to forget (DEV ran
+      without it for a while). If it is missing, `checkEnvironment` says `Spreadsheet guard: NOT ACTIVE`.
+      Copy the ID from the PROD spreadsheet's own URL, never from DEV.
+- [ ] `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_REDEEM_FILE_CHAT_ID` and all 25 topic IDs are
+      the **PROD** ones. A DEV value here sends real lists to the test group, or test lists to technicians.
+- [ ] If return messages are wanted in PROD: `TELEGRAM_RETURN_CHAT_ID` (+ `TELEGRAM_RETURN_TOPIC_ID`).
+      `checkEnvironment` does **not** report missing optional properties.
+
+**Must NOT be set in PROD**
+- [ ] No `DEV_RESET_ALLOWED_EMAILS` (DEV only).
+- [ ] No `MAINTENANCE_MODE` left at `true` after a release (the 1-minute cycle stays paused).
+
+**Never delete or copy in PROD** (section 6)
+- [ ] Do not delete `TELEGRAM_SENT_KEYS`, `TELEGRAM_REDEEM_FILE_SENT_DATES`, `REDEEM_ID_COUNTERS`,
+      `REDEEM_REPLACED_IDS` or `RETURN_NOTIFY_LAST_ROW`. **Reset Sheet** deletes them in DEV only; in
+      PROD that would resend messages and repeat Redeem IDs.
+- [ ] Never copy any property from DEV to PROD.
+
+**Not a property, but set up once from the PROD Apps Script editor**
+- [ ] `setupAutomaticSystem`: the 1-minute cycle trigger.
+- [ ] Monthly backup: menu **Backup → Turn On Monthly Auto Backup**.
+- [ ] Service Log copies (`servicelog/`): `installCopyServiceLogTrigger` and
+      `installMoveAllRecordHistoryTrigger`. First check the target spreadsheet ids in
+      `SERVICE_LOG_CONFIG` (`src/config/Config.js`) are the right PROD files ("confirm before release").
+
+**Check**
+- [ ] Run `checkEnvironment` → `Environment: PROD`, `Spreadsheet guard: OK`, `All required properties are set.`
+- [ ] Reload PROD: menus have **no** `[DEV]` and **no** Reset Sheet item.
 
 The machine-readable list of names is `environments/properties.schema.json`.
