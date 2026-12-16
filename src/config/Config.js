@@ -318,3 +318,31 @@ const SERVICE_LOG_CONFIG = Object.freeze({
   COPY_TRIGGER_HOUR: 23,
   COPY_TRIGGER_MINUTE: 44
 });
+
+// "Reset Sheet" (see reset/ResetSheet.js): empties the data so the whole flow starts clean.
+// DEV and PROD. Only emails in ALLOWED_EMAILS_PROPERTY can run it; PROD needs the stronger
+// confirm word and saves a full spreadsheet copy to the backup folder first.
+// Header rows, formatting, drop-downs and formulas are kept.
+const RESET_SHEET_CONFIG = Object.freeze({
+  CONFIRM_WORD: Object.freeze({ DEV: "RESET", PROD: "RESET PROD" }),
+  // Script Property: comma-separated emails allowed to run the reset. Unset = nobody.
+  ALLOWED_EMAILS_PROPERTY: "RESET_SHEET_ALLOWED_EMAILS",
+  // Old DEV-only name, still read so DEV keeps working until it is renamed.
+  LEGACY_ALLOWED_EMAILS_PROPERTY: "DEV_RESET_ALLOWED_EMAILS",
+  BACKUP_FILE_PREFIX: "Before Reset Sheet - ",
+  // Sheets whose data rows are emptied, and the first data row of each.
+  SHEETS: Object.freeze([
+    Object.freeze({ name: REDEEM_CONFIG.SERVICE_SHEET, firstDataRow: REDEEM_CONFIG.SERVICE_DATA_START_ROW }),
+    Object.freeze({ name: SERVICE_SYNC_CONFIG.SHEET_NAME, firstDataRow: SERVICE_SYNC_CONFIG.DATA_START_ROW }),
+    Object.freeze({ name: SERVICE_SYNC_CONFIG.HISTORY_SHEET_NAME, firstDataRow: SERVICE_SYNC_CONFIG.HISTORY_DATA_START_ROW }),
+    Object.freeze({ name: MAIN_STOCK_CONFIG.RETURN_SHEET, firstDataRow: MAIN_STOCK_CONFIG.RETURN_DATA_START_ROW })
+  ]),
+  // Script-maintained memory that points at the rows above. The script recreates each on next use.
+  PROPERTIES: Object.freeze([
+    REDEEM_CONFIG.TELEGRAM_SENT_PROPERTY,
+    REDEEM_CONFIG.TELEGRAM_FILE_SENT_PROPERTY,
+    REDEEM_CONFIG.REDEEM_ID_COUNTER_PROPERTY,
+    REDEEM_CONFIG.REDEEM_REPLACED_PROPERTY,
+    RETURN_NOTIFY_CONFIG.LAST_ROW_PROPERTY
+  ])
+});

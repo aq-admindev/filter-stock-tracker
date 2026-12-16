@@ -191,6 +191,7 @@ Three menu buttons, built by `onOpen` (`redeem/Redeem.js`).
 | Generate Today's Redeem List | Builds and sends today's lists. |
 | Generate Tomorrow's Redeem List | Same, for tomorrow. |
 | Reset Changed Rows | Finds rows edited since they were generated and undoes them so they can be sent again. Confirms first. |
+| Reset Sheet | DEV and PROD (`reset/ResetSheet.js`). Empties the data rows of `Service Schedule`, `Service Sync`, `Service Log` and `Return Form` (headers, formatting, drop-downs and formulas kept), the `Redeem Filter List`, and deletes `TELEGRAM_SENT_KEYS`, `TELEGRAM_REDEEM_FILE_SENT_DATES`, `REDEEM_ID_COUNTERS`, `REDEEM_REPLACED_IDS`, `RETURN_NOTIFY_LAST_ROW`. Only emails in the Script Property `RESET_SHEET_ALLOWED_EMAILS` (comma-separated; unset = nobody, button hidden). DEV: type `RESET`. PROD: type `RESET PROD`, and a full copy of the spreadsheet is saved to the backup folder first (no copy = nothing cleared). |
 
 **Refresh**
 
