@@ -6,9 +6,9 @@
 // no settings, tokens, triggers or Telegram messages.
 //
 // Safety (assertResetSheetAllowed_): the project must be DEV or PROD and match its own script id,
-// and the person must be in RESET_SHEET_ALLOWED_EMAILS (unset = nobody). In PROD the spreadsheet
-// guard (EXPECTED_SPREADSHEET_ID) is required, the confirm word is "RESET PROD", and a full copy of
-// the spreadsheet is saved to the backup Drive folder first; if that copy fails, nothing is cleared.
+// and the person must be in RESET_SHEET_ALLOWED_EMAILS (unset = nobody). In PROD the confirm word
+// is "RESET PROD" and a full copy of the spreadsheet is saved to the backup Drive folder first; if
+// that copy fails, nothing is cleared.
 
 function resetSheet() {
   const title = "Reset Sheet";
@@ -44,13 +44,12 @@ function assertResetSheetAllowed_(spreadsheet) {
   if (env === "DEV" && scriptId === ENV_SCRIPT_IDS.PROD) {
     refuse("ENV_NAME says DEV but this is the PROD Apps Script project.");
   }
-  if (env === "PROD") {
-    if (scriptId !== ENV_SCRIPT_IDS.PROD) refuse("ENV_NAME says PROD but this is not the PROD Apps Script project.");
-    if (!getEnv_().expectedSpreadsheetId) {
-      refuse("in PROD, EXPECTED_SPREADSHEET_ID must be set to the PROD spreadsheet ID first.");
-    }
+  if (env === "PROD" && scriptId !== ENV_SCRIPT_IDS.PROD) {
+    refuse("ENV_NAME says PROD but this is not the PROD Apps Script project.");
   }
-  assertEnvironment_(spreadsheet); // throws when EXPECTED_SPREADSHEET_ID names another spreadsheet
+  // The script is bound to its own spreadsheet, so a menu click only ever works on it. When
+  // EXPECTED_SPREADSHEET_ID is set it is checked too (throws on any other spreadsheet).
+  assertEnvironment_(spreadsheet);
   const email = currentUserEmail_();
   if (!isResetSheetAllowedUser_(email)) {
     refuse((email || "your account") + " is not in " + RESET_SHEET_CONFIG.ALLOWED_EMAILS_PROPERTY

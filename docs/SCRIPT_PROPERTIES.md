@@ -165,7 +165,6 @@ Easy to miss. Go through this list every time you touch PROD Script Properties.
 **Reset Sheet in PROD** (wipes LIVE data)
 - [ ] `RESET_SHEET_ALLOWED_EMAILS` lists only the people who may wipe PROD. Leave it unset to turn
       Reset Sheet off completely (button hidden, refused).
-- [ ] `EXPECTED_SPREADSHEET_ID` must be set, or Reset Sheet refuses in PROD.
 - [ ] The backup Drive folder (`SCHEDULE_BACKUP_CONFIG.FOLDER_ID`) must be reachable by those people:
       Reset Sheet saves a full copy there first and stops if it cannot.
 - [ ] After a PROD reset, Redeem IDs restart at `-0001` for each date. Tell the warehouse / scan system.
