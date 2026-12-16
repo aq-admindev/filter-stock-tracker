@@ -276,9 +276,10 @@ const REDEEM_EXCLUDED_STATUSES = Object.freeze([
 // Service Log copies (see servicelog/*.js). Copy only: rows stay in Service Log, because
 // sync/StatusSync.js reads it every minute. Service Log is in this Tracker (no id needed).
 //   - copyServiceLog:         Service Log -> CONFIRM (other spreadsheet), last day ~23:44
-//   - moveAllRecordToHistory: Service Log -> TARGET  (other spreadsheet), 1st ~01:30
-// Each target has one spreadsheet id PER ENVIRONMENT: DEV writes to the test spreadsheet,
-// PROD to the real one. An environment without an id refuses to copy.
+//   - moveAllRecordToHistory: Service Log -> TARGET  (tab in THIS Tracker), 1st ~01:30
+// TARGET is in the same spreadsheet as Service Log, so it needs no id: DEV uses the DEV
+// Tracker's tab, PROD the PROD Tracker's. CONFIRM has one id PER ENVIRONMENT; an
+// environment without an id refuses to copy.
 const SERVICE_LOG_CONFIG = Object.freeze({
   SOURCE: Object.freeze({
     SHEET: "Service Log", // records are copied from this sheet
@@ -286,11 +287,7 @@ const SERVICE_LOG_CONFIG = Object.freeze({
   }),
   // "Service Log History": copied BY POSITION, so its columns must be in Service Log's order
   TARGET: Object.freeze({
-    // Spreadsheet that holds the "Service Log History" tab
-    ID: Object.freeze({
-      DEV: "1KX7xJ0SGNx-QSU5HPVZdYKWt47ke9F944akgUsQtWm4",  // test spreadsheet
-      PROD: "1iGTNU2mcVlIj16MhbdEklHe25QmtEGfeAOruiXbkSk8"  // old Service Portal (confirm before release)
-    }),
+    // A tab in this Tracker (no id). Create it in DEV and PROD, header = Service Log's.
     SHEET: "Service Log History!A1",
     HEADER_ROW_NUM: 1,
     DATA_START_ROW_NUM: 2
