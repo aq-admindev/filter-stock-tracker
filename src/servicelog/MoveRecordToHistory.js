@@ -1,0 +1,56 @@
+/** Copy all records in Service Log to Service Log History (rows stay in Service Log) */
+function moveAllRecordToHistory() {
+  console.log("Hello trigger");
+  console.log("Triggered at: " + new Date());
+  moveRecordToHistory(
+    SERVICE_LOG_CONFIG.SOURCE.SHEET,
+    SERVICE_LOG_CONFIG.SOURCE.CELL_RANGE,
+    SERVICE_LOG_CONFIG.TARGET.SHEET
+  );
+}
+/** Use for Move all Record From Service Log To Service Log History */
+
+function moveRecordToHistory(sourceSheetName, sourceRange, targetRangeStart) {
+  moveRecordByDate(sourceSheetName, sourceRange, targetRangeStart); // source code in helper function
+  console.log("Copied records to Service Log History");
+}
+/** Trigger: copy all records to Service Log History — 1st of the month ~01:30 (install once, from the PROD editor) */
+function installMoveAllRecordHistoryTrigger() {
+  requireServiceLogProd_(); // Service Log History is a PROD spreadsheet
+  try {
+    // Remove existing trigger for moveAllRecordHistory (no duplicates)
+    ScriptApp.getProjectTriggers().forEach((trigger) => {
+      if (trigger.getHandlerFunction() === "moveAllRecordToHistory") {
+        ScriptApp.deleteTrigger(trigger);
+      }
+    });
+
+    // Monthly trigger: 1st of the month at ~01:30 (±15 min)
+    const newTrigger = ScriptApp.newTrigger("moveAllRecordToHistory")
+      .timeBased()
+      .onMonthDay(1)
+      .atHour(1)
+      .nearMinute(30)
+      .inTimezone(Session.getScriptTimeZone())
+      .create();
+
+    Logger.log(
+      "Move all record history trigger created: " + newTrigger.getUniqueId()
+    );
+  } catch (err) {
+    Logger.log(
+      "Failed to create move all record history trigger: " + err.message
+    );
+    throw err;
+  }
+}
+
+/** Remove the trigger (if you ever need to stop it) */
+function removeMoveAllRecordHistoryTrigger() {
+  ScriptApp.getProjectTriggers().forEach((trigger) => {
+    if (trigger.getHandlerFunction() === "moveAllRecordToHistory") {
+      ScriptApp.deleteTrigger(trigger);
+    }
+  });
+  Logger.log("Move all record history trigger removed.");
+}

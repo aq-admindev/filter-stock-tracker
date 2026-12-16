@@ -269,3 +269,47 @@ const REDEEM_EXCLUDED_STATUSES = Object.freeze([
 //   "Problem",
 //   "LastUpdated"
 // ]);
+
+// Service Log copies (see servicelog/*.js). Copy only: rows stay in Service Log, because
+// sync/StatusSync.js reads it every minute. Service Log is in this Tracker (no id needed).
+//   - copyServiceLog:         Service Log -> CONFIRM (other spreadsheet), last day ~23:44
+//   - moveAllRecordToHistory: Service Log -> TARGET  (other spreadsheet), 1st ~01:30
+// Both targets are PROD spreadsheets, so the copies run only in the PROD project.
+const SERVICE_LOG_CONFIG = Object.freeze({
+  SOURCE: Object.freeze({
+    SHEET: "Service Log", // records are copied from this sheet
+    CELL_RANGE: "!A1:BO" // range on SHEET; header must be row 1
+  }),
+  // "Service Log History": copied BY POSITION, so its columns must be in Service Log's order
+  TARGET: Object.freeze({
+    // Spreadsheet that holds "Service Log History" (old Service Portal; confirm before release)
+    ID: "1iGTNU2mcVlIj16MhbdEklHe25QmtEGfeAOruiXbkSk8",
+    SHEET: "Service Log History!A1",
+    HEADER_ROW_NUM: 1,
+    DATA_START_ROW_NUM: 2
+  }),
+  // "Confirm Service Log": copied BY HEADER NAME (missing columns are added)
+  CONFIRM: Object.freeze({
+    ID: "1scRZM9iqijYtybapdg1_0pUWUFR4g1Iu-HSLMtPwZcI",
+    SHEET: "Confirm Service Log"
+  }),
+
+  // Headers, matched exactly by moveRecordByDate (copyServiceLog ignores case and spaces)
+  TIMESTAMP: "Timestamp",
+  SERVICENUMBER: "#Number of Service",
+  SERVICE_ID: "Service ID",
+  STATUS: "#Status",
+  DEFAULT_DATE_HEADER: "Timestamp", // rows without a date here are not copied
+
+  // Display format for the Timestamp column written to Confirm Service Log
+  TIMESTAMP_FORMAT: "dd/MM/yyyy HH:mm:ss",
+
+  // Wait for the script lock. The tracker's 1-minute cycle uses the same lock, so wait it out.
+  LOCK_TIMEOUT: 120000,
+
+  // copyServiceLog trigger: daily ~23:44, copies on the last day of the month only.
+  // Google runs it within about ±15 min, so never after midnight.
+  COPY_TRIGGER_HANDLER: "runServiceLogMonthEndCopy",
+  COPY_TRIGGER_HOUR: 23,
+  COPY_TRIGGER_MINUTE: 44
+});
