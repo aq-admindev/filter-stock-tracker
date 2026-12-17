@@ -349,3 +349,69 @@ const RESET_SHEET_CONFIG = Object.freeze({
     RETURN_NOTIFY_CONFIG.LAST_ROW_PROPERTY
   ])
 });
+
+// Renewal (see renewal/*.js): Service Log History (tab in this Tracker) -> "Service history"
+// in the Renewal spreadsheet. Only 6th / 12th services that are done are sent.
+//   - sendPreviousMonth:             last month's records, 1st ~02:05 (after the History copy)
+//   - moveAllRecordToServiceHistory: all records (menu); can REMOVE Renewal rows, see REMOVE_MISSING
+//   - syncToServiceHistory:          an edit in Service Log History updates the Renewal row
+const RENEWAL_CONFIG = Object.freeze({
+  SOURCE: Object.freeze({
+    SHEET: "Service Log History", // tab in this Tracker, header in row 1
+    RANGE: "Service Log History!A1:BO" // same columns as Service Log
+  }),
+  TARGET: Object.freeze({
+    // Renewal spreadsheet, one id per environment (DEV -> test spreadsheet)
+    ID: Object.freeze({
+      DEV: "1KX7xJ0SGNx-QSU5HPVZdYKWt47ke9F944akgUsQtWm4", // test spreadsheet
+      PROD: "1SwmxkuMS6pnNtNeDmEqO5gy6FAU6Ulga5sCvfgcyB34" // Renewal
+    }),
+    SHEET: "Service history",
+    RANGE: "Service history!A1", // sheet + first column; copied BY POSITION
+    HEADER_ROW: 6,
+    DATA_START_ROW: 7
+  }),
+
+  // Which records are sent (headers matched exactly, # included)
+  SERVICENUMBER: "#Number of Service",
+  STATUS: "#Status",
+  SERVICE_ID: "Service ID",
+  TIMESTAMP: "Timestamp",
+  SERVICE_NUMBER_PREFIXES: Object.freeze(["6", "12"]), // 6th and 12th service
+  DONE_STATUSES: Object.freeze(["DONE", "DONE + PAY", "DONE + NOT PAY"]), // exact, as before
+  TIMESTAMP_FORMAT: "dd/MM/yyyy HH:mm:ss",
+
+  // "Send ALL" removes Renewal rows whose Service ID is no longer in Service Log History
+  // (old behaviour). Set false to never delete from Renewal.
+  REMOVE_MISSING: true,
+
+  LOCK_TIMEOUT: 120000,
+
+  // Monthly trigger: sendPreviousMonth on the 1st ~02:05
+  MONTHLY_TRIGGER_HANDLER: "sendPreviousMonth",
+  MONTHLY_TRIGGER_DAY: 1,
+  MONTHLY_TRIGGER_HOUR: 2,
+  MONTHLY_TRIGGER_MINUTE: 5,
+
+  // Edit trigger: syncToServiceHistory
+  SYNC_TRIGGER_HANDLER: "syncToServiceHistory"
+});
+
+// Return Form History (see returnform/CopyReturnForm.js): copies Return Form rows to the
+// "Return Form History" tab of this Tracker. Copy only: Return Form is never changed,
+// because sync/ReturnSync.js builds return ids from row numbers and sync/ReturnNotify.js
+// remembers the last row (both need Return Form to stay adds-only).
+const RETURN_HISTORY_CONFIG = Object.freeze({
+  SOURCE_SHEET: "Return Form", // header row 1, data from row 2 (MAIN_STOCK_CONFIG)
+  HISTORY_SHEET: "Return Form History", // tab in this Tracker; created if missing
+  ID_HEADER: "ID", // Return Form's own key: duplicates are checked with it, rows without it are not copied
+  DATE_HEADER: "Return Date", // shown with DATE_FORMAT in History
+  DATE_FORMAT: "dd/MM/yyyy HH:mm:ss", // display format for Return Date in History
+  LOCK_TIMEOUT: 120000,
+
+  // Monthly trigger: 1st of the month ~01:45 (after the Service Log History copy)
+  TRIGGER_HANDLER: "runReturnFormHistoryCopy",
+  TRIGGER_DAY: 1,
+  TRIGGER_HOUR: 1,
+  TRIGGER_MINUTE: 45
+});

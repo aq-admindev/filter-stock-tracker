@@ -19,6 +19,11 @@ function onOpen() {
     .addSeparator()
     .addItem("Copy Service Log to Confirm Service Log", "runCopyServiceLogNow")
     .addItem("Copy Service Log to Service Log History", "runMoveRecordToHistoryNow")
+    .addSeparator()
+    .addItem("Send Last Month to Renewal", "runSendPreviousMonthNow")
+    .addItem("Send All to Renewal", "runSendAllToRenewalNow")
+    .addSeparator()
+    .addItem("Copy Return Form to History", "runReturnFormHistoryNow")
     .addToUi();
   onOpenBackupMenu_(ui, prefix);
 }
