@@ -116,8 +116,8 @@ const SERVICE_SYNC_RESULT_BY_STATUS = Object.freeze({
   "delay": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
   "delayed": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
   "cancelled": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
-  "deliver invoice": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
-  "deliver gift": SERVICE_SYNC_RESULT.ACTION_REQUIRED,
+  "deliver invoice": SERVICE_SYNC_RESULT.USED,
+  "deliver gift": SERVICE_SYNC_RESULT.USED,
   "service form": SERVICE_SYNC_RESULT.USED,
   "service form + invoice": SERVICE_SYNC_RESULT.USED,
   "done": SERVICE_SYNC_RESULT.USED,
@@ -248,7 +248,7 @@ const FILTER_NAME_BY_CODE = Object.freeze({
 });
 
 const REDEEM_EXCLUDED_STATUSES = Object.freeze([
-  "delay", "delayed", "cancelled", "deliver invoice", "deliver gift"
+  "delay", "delayed", "cancelled"
 ]);
 
 // ===== PROVINCE DISABLED (temporarily) while reviewing Redeem Filter. =====
