@@ -396,3 +396,22 @@ const RENEWAL_CONFIG = Object.freeze({
   // Edit trigger: syncToServiceHistory
   SYNC_TRIGGER_HANDLER: "syncToServiceHistory"
 });
+
+// Return Form History (see returnform/CopyReturnForm.js): copies Return Form rows to the
+// "Return Form History" tab of this Tracker. Copy only: Return Form is never changed,
+// because sync/ReturnSync.js builds return ids from row numbers and sync/ReturnNotify.js
+// remembers the last row (both need Return Form to stay adds-only).
+const RETURN_HISTORY_CONFIG = Object.freeze({
+  SOURCE_SHEET: "Return Form", // header row 1, data from row 2 (MAIN_STOCK_CONFIG)
+  HISTORY_SHEET: "Return Form History", // tab in this Tracker; created if missing
+  ID_HEADER: "ID", // Return Form's own key: duplicates are checked with it, rows without it are not copied
+  DATE_HEADER: "Return Date", // shown with DATE_FORMAT in History
+  DATE_FORMAT: "dd/MM/yyyy HH:mm:ss", // display format for Return Date in History
+  LOCK_TIMEOUT: 120000,
+
+  // Monthly trigger: 1st of the month ~01:45 (after the Service Log History copy)
+  TRIGGER_HANDLER: "runReturnFormHistoryCopy",
+  TRIGGER_DAY: 1,
+  TRIGGER_HOUR: 1,
+  TRIGGER_MINUTE: 45
+});
