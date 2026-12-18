@@ -415,3 +415,11 @@ const RETURN_HISTORY_CONFIG = Object.freeze({
   TRIGGER_HOUR: 1,
   TRIGGER_MINUTE: 45
 });
+
+// Generated-row lock (see schedule/ScheduleLock.js): the ID cell of every generated Service
+// Schedule row is protected, so the row can be edited but not deleted. Who may still delete:
+// the spreadsheet owner + RESET_SHEET_ALLOWED_EMAILS. Locks are recognised by DESCRIPTION.
+const SCHEDULE_LOCK_CONFIG = Object.freeze({
+  DESCRIPTION: "Generated row lock (do not remove)",
+  MAX_NEW_LOCKS_PER_CYCLE: 40
+});

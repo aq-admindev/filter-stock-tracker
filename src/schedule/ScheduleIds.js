@@ -40,14 +40,22 @@ function setScheduleIdFontColor_(spreadsheet, headers, rowNumbers, color) {
   });
   const sorted = Object.keys(unique).map(Number).sort(function (a, b) { return a - b; });
   if (!sorted.length) return 0;
+  // A locked ID cell (schedule/ScheduleLock.js) refuses a staff member's colour change. The colour
+  // is only a hint, so that is logged and skipped; the 1-minute cycle colours reset rows red.
   let start = 0;
+  let coloured = 0;
   for (let index = 1; index <= sorted.length; index++) {
     if (index < sorted.length && sorted[index] === sorted[index - 1] + 1) continue;
-    sheet.getRange(sorted[start], idColumn, index - start, 1).setFontColor(color);
+    try {
+      sheet.getRange(sorted[start], idColumn, index - start, 1).setFontColor(color);
+      coloured += index - start;
+    } catch (error) {
+      Logger.log("ID colour skipped for rows " + sorted[start] + "-" + sorted[index - 1] + ": " + error.message);
+    }
     start = index;
   }
   SpreadsheetApp.flush();
-  return sorted.length;
+  return coloured;
 }
 
 function isValidScheduleId_(value) {

@@ -48,11 +48,13 @@ function runAutomaticSystemCycle_() {
     const returnSyncSummary = syncReturnFormToServiceSync(lockTimeoutMs);
     refreshReturnCandidates_();
     const returnNotify = runReturnNotifySafely_();
+    const scheduleLock = runScheduleLockSafely_();
 
     const result = {
       status: statusResult,
       returnSyncSummary: returnSyncSummary,
-      returnNotify: returnNotify
+      returnNotify: returnNotify,
+      scheduleLock: scheduleLock
     };
     Logger.log("Automatic system cycle complete: " + JSON.stringify(result));
     return result;
@@ -69,7 +71,8 @@ function runSystemCycleNow() {
     }
     return "Cycle complete.\n\nStatus rows updated: " + result.status.updated
       + "\n" + result.returnSyncSummary
-      + "\n" + describeReturnNotify_(result.returnNotify);
+      + "\n" + describeReturnNotify_(result.returnNotify)
+      + "\n" + describeScheduleLock_(result.scheduleLock);
   });
 }
 
