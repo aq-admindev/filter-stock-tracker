@@ -155,6 +155,7 @@ One trigger, `runAutomaticSystemCycle`, every minute. Order matters:
 4. `refreshReturnCandidates_` — rebuild the pending-returns lookup tab
 
 5. `notifyNewReturnRows_` — send a Telegram message for each new Return Form row
+6. `syncScheduleRowLocks_` — lock the `ID` cell of every generated Service Schedule row (see below)
 
 Step 2 must follow step 1, or the lookup tab still offers jobs that were just completed.
 
@@ -177,6 +178,17 @@ retried next minute and never stops the cycle.
 
 Install it by running `setupAutomaticSystem` once from the editor. A ScriptLock makes a slow
 cycle skip rather than overlap the next one.
+
+---
+
+**Generated-row lock** (`schedule/ScheduleLock.js`): once a row is generated (its ID is in Service
+Sync), its `ID` cell on Service Schedule is protected. Staff can still edit every other cell, but
+cannot delete the row or clear its ID. Only the spreadsheet owner and the emails in
+`RESET_SHEET_ALLOWED_EMAILS` can. After **Reset Changed Rows** the lock is removed and the ID turns
+red within a minute. Locks are only created when the cycle runs as the owner or an allowed email
+(the 1-minute trigger), never from a staff member's click. Because of the locks, staff cannot sort
+Service Schedule or cut and paste whole rows. Never remove a lock named "Generated row lock" by hand:
+the next minute puts it back.
 
 ---
 
