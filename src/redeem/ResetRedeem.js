@@ -410,7 +410,9 @@ function buildResetResultMessage_(plan, applied) {
     "Reset complete.",
     "",
     "Service Sync rows deleted: " + applied.deleted + ".",
-    "Service Schedule IDs marked red: " + applied.marked + ".",
+    "Service Schedule IDs marked red: " + applied.marked + "."
+      + (applied.marked < applied.deleted
+        ? " (Locked IDs are unlocked and turned red by the system within 1 minute.)" : ""),
     "Telegram warnings posted: " + applied.noticesSent + ".",
     "Telegram messages deleted: " + applied.messagesDeleted + ".",
     "Telegram Excel files deleted: " + applied.filesDeleted + "."
